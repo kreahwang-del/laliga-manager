@@ -102,3 +102,4 @@ app/1020_v310_fix.js
 app/1021_v310_token.js
 app/1022_v311_lgrule.js
 app/1023_v312_lgrule2.js
+app/1023_v313_perf.js
