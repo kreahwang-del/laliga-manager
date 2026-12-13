@@ -1,6 +1,6 @@
 // ================= v161 경기 중 선수 실시간 분석: 중계 아래 선수 기록표 이름을 누르면 리포트와 같은 히트맵·패스·슈팅·수비·돌파 화면(2초마다 갱신) =================
 {const _ad=anaData;anaData=function(id,src){if(src==='live'){try{if(typeof M==='undefined'||!M||!M.m||!M.m.st||!M.m.st.ana)return null;const A=M.m.st.ana;const H=A.H[id];if(!H)return null;
-  return {H,P:A.P[id]||[],S:A.S[id]||[],D:A.D[id]||[],K:A.K[id]||[],live:1,ttl:`실시간 · ${M.m.min||0}' · ${CLUBS[M.fx.h].short} vs ${CLUBS[M.fx.a].short}`}}catch(e){return null}}return _ad.apply(this,arguments)}}
+  return {H,P:A.P[id]||[],S:A.S[id]||[],D:A.D[id]||[],K:A.K[id]||[],live:1,run:A.mv&&A.R&&A.R[id]!=null?anaRunOf(A.R,A.R5,id,clubOf(id)):null,ttl:`실시간 · ${M.m.min||0}' · ${CLUBS[M.fx.h].short} vs ${CLUBS[M.fx.a].short}`}}catch(e){return null}}return _ad.apply(this,arguments)}}
 {const _as=anaSheet;anaSheet=function(id,src,tab){if(src==='live'){const sa=S.anaM,sc=S.anaAcc;S.anaM=[];S.anaAcc={};try{UI.anaBack=null;_as.call(this,id,src,tab);UI.anaLive={id};const sh=document.querySelector('#scrim .sheet');if(sh&&!sh.querySelector('.livetag')){const t=document.createElement('div');t.className='note livetag';t.style.cssText='margin:6px 0 0';t.textContent='경기 진행에 따라 2초마다 갱신됩니다. 중계 화면보다 몇 초 앞선 기록일 수 있습니다.';sh.appendChild(t)}}finally{S.anaM=sa;S.anaAcc=sc}return}
   UI.anaLive=null;return _as.apply(this,arguments)}}
 /* v272 사용자 제보: 선수 실시간 분석을 보는 중 벤치 지시 장면이 뜨면 2초 갱신이 지시 창을 선수 분석 창으로 덮어씀 → 닫으면 선택지가 사라짐. 지금 떠 있는 창이 실시간 분석 창(.livetag)일 때만 갱신, 지시 대기 중이면 갱신 안 함 */

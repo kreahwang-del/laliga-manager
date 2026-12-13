@@ -4,12 +4,12 @@
 const ANA_C={ok:'var(--good)',no:'var(--bad)',g:'var(--amber)',s:'var(--info)',m:'#8a94a3',b:'#5b6472'};
 function anaStore(R,res,me,fx){try{if(typeof M==='undefined'||!M||!M.m||M.fx!==fx||!M.m.st.ana)return;const A=M.m.st.ana;S.anaSeq=(S.anaSeq||0)+1;const k=S.anaSeq;
   const ids=new Set();(R.pst||[]).forEach(L=>L.forEach(x=>ids.add(x.id)));const pick=o=>{const r={};ids.forEach(id=>{if(o[id])r[id]=o[id]});return r};
-  const rec={k,d:S.date,fx:{h:fx.h,a:fx.a,eu:fx.eu||null,cup:fx.cup??null},me,H:pick(A.H),P:pick(A.P),S:pick(A.S),D:pick(A.D),K:pick(A.K)};
+  const rec={k,d:S.date,fx:{h:fx.h,a:fx.a,eu:fx.eu||null,cup:fx.cup??null},me,H:pick(A.H),P:pick(A.P),S:pick(A.S),D:pick(A.D),K:pick(A.K),R:A.mv?pick(A.R||{}):null,R5:A.mv?pick(A.R5||{}):null};
   S.anaM=[rec].concat(S.anaM||[]).slice(0,3);R.ak=k;
   if(S.anaAccY!==S.season){S.anaAcc={};S.anaAccY=S.season}
   ids.forEach(id=>{const mine=clubOf(id)===S.club;const a=S.anaAcc[id]||(S.anaAcc[id]={n:0,H:new Array(160).fill(0),c:{p:0,po:0,s:0,g:0,d:0,k:0}});a.n++;
     const h=A.H[id]||[];for(let i=0;i<160;i++)a.H[i]+=(h[i]||0);const P=A.P[id]||[],Sx=A.S[id]||[],D=A.D[id]||[],K=A.K[id]||[];
-    a.c.p+=P.length;a.c.po+=P.filter(x=>x[4]).length;a.c.s+=Sx.length;a.c.g+=Sx.filter(x=>x[3]==='g').length;a.c.d+=D.length;a.c.k+=K.length;
+    if(A.mv&&A.R&&A.R[id]!=null){a.r=(a.r||0)+A.R[id];a.r5=(a.r5||0)+((A.R5||{})[id]||0);a.rn=(a.rn||0)+1}a.c.p+=P.length;a.c.po+=P.filter(x=>x[4]).length;a.c.s+=Sx.length;a.c.g+=Sx.filter(x=>x[3]==='g').length;a.c.d+=D.length;a.c.k+=K.length;
     if(mine){a.P=(a.P||[]).concat(P).slice(-300);a.S=(a.S||[]).concat(Sx).slice(-80);a.D=(a.D||[]).concat(D).slice(-200);a.K=(a.K||[]).concat(K).slice(-80)}})}catch(e){console.error(e)}}
 {const _br=buildReport;buildReport=function(res,me,fx){const R=_br.apply(this,arguments);try{anaStore(R,res,me,fx)}catch(e){}return R}}
 // ---- 그림 ----
@@ -37,13 +37,16 @@ function anaPassStats(P){if(!P||!P.length)return '<p class="note">패스 기록�
   const row=(l,v)=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span class="note" style="margin:0">${l}</span><b class="num">${v}</b></div>`;
   return `<div style="flex:1;min-width:0">${row('성공 / 시도',`${ok}/${t} (${Math.round(ok/t*100)}%)`)}${row('전진 패스(8m+)',`${fwd} (${Math.round(fwd/t*100)}%)`)}${row('평균 거리',`${avg.toFixed(1)}m`)}${row('롱패스(30m+)',lng)}${row('공격 3분의 1 진입 성공',fin)}${row('박스 안 연결',box)}${cr?row('크로스',cr):''}</div>`}
 function anaLegend(items){return `<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:12px;color:var(--muted)">${items.map(([c,l,sh])=>`<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:${sh==='line'?3:10}px;border-radius:${sh==='line'?1:5}px;background:${c};display:inline-block"></i>${l}</span>`).join('')}</div>`}
+/* v314 뛴 거리: 엔진 이동 현실화(속도 구간) 이후 경기만 기록. 팀 내 순위는 같은 경기 같은 팀 선수 중(교체 선수 포함) */
+function anaRunOf(R,R5,id,club){const ids=Object.keys(R).map(Number).filter(x=>clubOf(x)===club).sort((a,b)=>R[b]-R[a]);return {m:R[id],h:(R5||{})[id]||0,rk:ids.indexOf(id)+1,tn:ids.length}}
+function anaRunHTML(r){if(!r)return '';const km=x=>(x/1000).toFixed(1);return `<div style="display:flex;gap:14px;align-items:baseline;margin:0 0 6px"><div><span class="lbl">${r.avg?'경기당 뛴 거리':'뛴 거리'}</span> <b class="num" style="font-size:17px">${km(r.m)}km</b></div><div class="note" style="margin:0">고속(시속 20km 이상) ${km(r.h)}km${r.rk?` · 팀 내 ${r.rk}위/${r.tn}명`:''}${r.avg?` · ${r.n}경기 평균`:''}</div></div>`}
 function anaCount(L,f){return (L||[]).filter(f).length}
 // ---- 시트 ----
-function anaData(id,src){if(src==='acc'){const a=S.anaAcc&&S.anaAcc[id];if(!a)return null;return {H:a.H,P:a.P,S:a.S,D:a.D,K:a.K,c:a.c,n:a.n,ttl:`${S.season}-${String(S.season+1).slice(2)} 시즌 누적 · 우리 경기 ${a.n}경기`}}
-  const m=(S.anaM||[]).find(x=>x.k===+src);if(!m)return null;const opp=m.fx.h===S.club?m.fx.a:m.fx.h;return {H:m.H[id],P:m.P[id],S:m.S[id],D:m.D[id],K:m.K[id],ttl:`${fmtD(m.d)} · ${CLUBS[m.fx.h].short} vs ${CLUBS[m.fx.a].short}`}}
+function anaData(id,src){if(src==='acc'){const a=S.anaAcc&&S.anaAcc[id];if(!a)return null;return {H:a.H,P:a.P,S:a.S,D:a.D,K:a.K,c:a.c,n:a.n,run:a.rn?{m:a.r/a.rn,h:a.r5/a.rn,n:a.rn,avg:1}:null,ttl:`${S.season}-${String(S.season+1).slice(2)} 시즌 누적 · 우리 경기 ${a.n}경기`}}
+  const m=(S.anaM||[]).find(x=>x.k===+src);if(!m)return null;const opp=m.fx.h===S.club?m.fx.a:m.fx.h;return {H:m.H[id],P:m.P[id],S:m.S[id],D:m.D[id],K:m.K[id],run:m.R&&m.R[id]!=null?anaRunOf(m.R,m.R5,id,clubOf(id)):null,ttl:`${fmtD(m.d)} · ${CLUBS[m.fx.h].short} vs ${CLUBS[m.fx.a].short}`}}
 function anaSheet(id,src,tab){const p=pl(id);const d=anaData(id,src);if(!d){toast('분석 기록이 없습니다');return}UI.anaT=tab||UI.anaT||'heat';const T=UI.anaT;
   const tabs=[['heat','히트맵'],['pass','패스'],['shot','슈팅'],['def','수비'],['drib','돌파']];let body='';
-  if(T==='heat')body=anaPitch(anaHeat(d.H))+`<p class="note">진할수록 오래 머문 곳입니다(0.5초마다 위치 기록, 주변 칸과 부드럽게 합침).</p>`;
+  if(T==='heat')body=anaRunHTML(d.run)+anaPitch(anaHeat(d.H))+`<p class="note">진할수록 오래 머문 곳입니다(0.5초마다 위치 기록, 주변 칸과 부드럽게 합침).</p>`;
   else if(T==='pass')body=(d.P&&d.P.length?anaPitch(anaPass(d.P))+anaLegend([[ANA_C.ok,'성공','line'],[ANA_C.no,'실패','line'],['repeating-linear-gradient(90deg,#ccc 0 3px,transparent 3px 5px)','크로스(점선)','line']])+`<div style="display:flex;gap:12px;align-items:center;margin-top:8px">${anaRose(d.P)}${anaPassStats(d.P)}</div><p class="note">원형 그림: 패스 방향별 시도(회색)와 성공(초록). 오른쪽이 상대 골문 쪽입니다.</p>`
     :d.c?`<p class="note">패스 ${d.c.p}회 · 성공률 ${d.c.p?Math.round(d.c.po/d.c.p*100):0}% (상대 선수는 횟수만 기록)</p>`:'<p class="note">패스 기록이 없습니다.</p>');
   else if(T==='shot')body=d.S&&d.S.length?anaPitch(anaShots(d.S))+anaLegend([[ANA_C.g,`골 ${anaCount(d.S,x=>x[3]==='g')}`],[ANA_C.s,`선방 ${anaCount(d.S,x=>x[3]==='s')}`],[ANA_C.m,`빗나감 ${anaCount(d.S,x=>x[3]==='m')}`],[ANA_C.b,`막힘 ${anaCount(d.S,x=>x[3]==='b')}`]])+`<p class="note">원 크기 = xG. 합계 xG ${(d.S.reduce((a,x)=>a+(x[2]||0),0)).toFixed(2)}</p>`:`<p class="note">${d.c?`슈팅 ${d.c.s}회 · ${d.c.g}골`:'슈팅이 없습니다.'}</p>`;

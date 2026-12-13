@@ -974,6 +974,8 @@ if(H.length===16){const c=H[10],fu=H[15],p1=H[5];if(c&&fu&&p1&&c.bx>=60&&fu.s===
   /* v106 선수별 경기 분석: 히트맵(16×10)·패스(출발→도착·성공)·슈팅·수비 행동·드리블 — 좌표는 각 팀 공격 방향 기준(→, 왼쪽에서 오른쪽) */
   function anaRec(f){const A=st.ana||(st.ana={H:{},P:{},S:{},D:{},K:{},e0:0,cur:null});const N=(s,x,y)=>s===0?[+x.toFixed(1),+y.toFixed(1)]:[+(105-x).toFixed(1),+(68-y).toFixed(1)];const push=(o,id,v)=>{const L=o[id]||(o[id]=[]);if(L.length<150)L.push(v)};
     const byN=(nm)=>{for(const q of [0,1])for(const a of P[q])if(a.p.name===nm)return a;return null},byI=(id)=>{for(const q of [0,1])for(const a of P[q])if(a.p.id===id)return a;return null};
+    if(CFG.mvOn){/* v314 뛴 거리(m)·고속(5.5m/s 이상) 거리: 0.5초 프레임 간 이동, 간격 0.6초 초과·초속 10.5m 초과(재배치)는 제외. 이동 현실화(mvOn)일 때만 기록 */A.mv=1;const R=A.R||(A.R={}),R5=A.R5||(A.R5={}),LP=A.LP||(A.LP={});
+      for(const q of [0,1])for(const a of P[q]){const id=a.p.id,l=LP[id];if(l){const dt=f.t-l[2],dd=hyp(a.x-l[0],a.y-l[1]);if(dt>0&&dt<=.6&&dd/dt<=10.5){R[id]=(R[id]||0)+dd;if(dd/dt>=5.5)R5[id]=(R5[id]||0)+dd}}LP[id]=[a.x,a.y,f.t]}}
     if(!ball.rs)for(const q of [0,1])for(const a of P[q]){const [x,y]=N(q,a.x,a.y);const gi=Math.min(15,Math.max(0,Math.floor(x/105*16))),gj=Math.min(9,Math.max(0,Math.floor(y/68*10)));(A.H[a.p.id]||(A.H[a.p.id]=new Array(160).fill(0)))[gj*16+gi]++}
     let shotBy=null,goal=false;
     for(let i=A.e0;i<st.ev.length;i++){const e=st.ev[i];
