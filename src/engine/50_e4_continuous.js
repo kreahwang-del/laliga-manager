@@ -174,7 +174,7 @@ function createMatch(H,A,opt={}){
   function card(s,p){const c=st.cards[p.id]=(st.cards[p.id]||0)+1;if(c===1){ev({s,t:'yellow',p:p.name,pid:p.id});pr(p).r-=RW.yel}
     else if(c===2){ev({s,t:'red',p:p.name,pid:p.id,dr:st._dr?1:0});pr(p).r-=1.5;const i=T[s].xi.findIndex(q=>q.id===p.id);if(i>0){T[s].xi.splice(i,1);T[s].roles&&T[s].roles.splice(i,1);T[s].duties&&T[s].duties.splice(i,1);T[s].sentOff=(T[s].sentOff||0)+1;sync(s);if(hooks.onRed)hooks.onRed(s,p)}}}
   function injure(s,p,why){if(!p||st.hurt[p.id])return;st.hurt[p.id]=1;EF[s]={};st.inj.push({s,id:p.id,m:st.min,why});ev({s,t:'injury',p:p.name,pid:p.id,why});
-    if(hooks.onInjury&&hooks.onInjury(s,p))return;const b=T[s].bench;if(b&&b.length&&st.subs[s].length<5){const c=b.filter(q=>!st.pr[q.id]).sort((a,x)=>((x.g===p.g)*20+x.ovr)-((a.g===p.g)*20+a.ovr))[0];if(c)api.sub(s,p.id,c)}}
+    if(hooks.onInjury&&hooks.onInjury(s,p))return;const b=T[s].bench;if(b&&b.length&&st.subs[s].length<5){const c=b.filter(q=>!st.pr[q.id]&&(p.g==='GK'||q.g!=='GK')/* v314 버그 수정: 필드 선수 부상 때 벤치 GK가 들어가 필드에서 뛰던 문제(QA k=27) */).sort((a,x)=>((x.g===p.g)*20+x.ovr)-((a.g===p.g)*20+a.ovr))[0];if(c)api.sub(s,p.id,c)}}
   const aggr=a=>a.fl&&a.fl.aggr?1:0;
   function foul(att,def,how){ // att(공격 팀)이 def에게 파울 당함
     if(rec)(st.tg||(st.tg=[])).push(['fo',def.p.id,att.p.id]);
