@@ -12,7 +12,7 @@ await pg.route(/tmssl|transfermarkt|googleapis|gstatic|githubusercontent|google/
 const t0=Date.now();
 const out=await pg.evaluate(([N,SEED,K0,CFGO])=>{let x=SEED;Math.random=()=>{x=(x*16807)%2147483647;return x/2147483647};
  UI.mode='club';UI.nm='t';startGame(LIGA[0]);goUnemployed('t',0);save=()=>{};
- const cm0=E4.createMatch;E4.createMatch=(H,A,o)=>{o=o||{};o.possLog=true;if(CFGO)o.cfg=Object.assign({},o.cfg||{},CFGO);return cm0(H,A,o)};
+ const cm0=E4.createMatch;E4.createMatch=(H,A,o)=>{o=o||{};o.possLog=true;o.shotLog=true;if(CFGO)o.cfg=Object.assign({},o.cfg||{},CFGO);return cm0(H,A,o)};
  const all=CLUBS.filter(c=>c&&['ES','EN','DE','IT','FR'].includes(c.lg));const n=all.length;const R=[];
  const hs=(h,s)=>{for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h};
  const BAND=v=>v<2?0:v<4?1:v<5.5?2:v<7?3:4;
@@ -40,6 +40,6 @@ const out=await pg.evaluate(([N,SEED,K0,CFGO])=>{let x=SEED;Math.random=()=>{x=(
   const mv=[];for(const id in PL){const P=PL[id];const mins=(P.t1-P.t0)/60;mv.push({g:gOf[id]||'?',s:sOf[id],min:+mins.toFixed(1),d:Math.round(P.d),bt:P.bt.map(v=>Math.round(v)),bd:P.bd.map(v=>Math.round(v)),rsD:Math.round(P.rsD),rsT:Math.round(P.rsT),rsH:Math.round(P.rsH),acc6:P.acc6,pa:paOf[id],ipD:Math.round(P.ipD),opD:Math.round(P.opD),blk:P.blk.map(v=>Math.round(v)),spr1:P.spr1,spr2:P.spr2,vmax:+P.vmax.toFixed(2)})}
   R.push({k,h:h.i,a:a.i,hl:h.lg,hr:h.rep,ar:a.rep,hp:H.preset,ap:A.preset,sc:[st.sc[0],st.sc[1]],xg:[+st.xg[0].toFixed(3),+st.xg[1].toFixed(3)],sh:st.sh.slice(),sot:st.sot.slice(),pos:st.pos.slice(),
    fo:st.fouls.slice(),yc:[cnt('yellow',0),cnt('yellow',1)],rc:[cnt('red',0),cnt('red',1)],cor:st.corner.slice(),off:st.off.slice(),pass:st.pass.map(q=>q.slice()),prs,reg,regH,
-   gs:ev.filter(e=>e.t==='goal').map(e=>({s:e.s,m:e.m,ty:e.type})),subs:st.subs.map(L=>L.map(q=>q.m)),fat,hE,hP,nF,jumps,mv})}
+   gs:ev.filter(e=>e.t==='goal').map(e=>({s:e.s,m:e.m,ty:e.type})),subs:st.subs.map(L=>L.map(q=>q.m)),fat,hE,hP,nF,jumps,cr:st.cross.slice(),shl:(st.shl||[]).map(e=>[e[2],(e[0]>88.5&&Math.abs(e[1]-34)<20.16)?1:0,(e[0]<85&&!['fk','pen','header'].includes(e[2]))?1:0,e[10]==='goal'?'g':e[10]==='block'?'b':'o']),mv})}
  return R},[N,SEED,K0,CFGO]);
 require('fs').writeFileSync(OUT,JSON.stringify(out));console.error('done',out.length,'matches',((Date.now()-t0)/1000).toFixed(0)+'s',errs.length?errs.slice(0,3):'');await b.close();process.exit(0)})();
