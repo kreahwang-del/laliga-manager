@@ -115,7 +115,7 @@ function simAsync(H,A,pr){simPoolInit();if(!SIMW.ok)return Promise.resolve(simul
 // 경기 후 반영: 체력·기록·부상·최근 평점
 function applyMatch(H,Aw,res,counts){
   if(counts)[H,Aw].forEach((T,s)=>{try{devAfterMatch(T,res,s)}catch(_){}});
-  [H,Aw].forEach((T,s)=>{const all=T.xi.concat(res.subs[s].map(x=>x.out));
+  [H,Aw].forEach((T,s)=>{/* v318 수정: 백그라운드(워커) 경기는 T.xi가 선발 그대로라 교체 아웃 선수가 두 번(출전·시간·골 2배), 교체 투입 선수는 0번 집계됐음(20경기 실측: 182명씩, 골 64→68) → 선발·교체 아웃·교체 투입을 id로 중복 없이 */const _seen=new Set();const all=T.xi.concat(res.subs[s].map(x=>x.out),res.subs[s].map(x=>x.inP)).filter(p=>p&&!_seen.has(p.id)&&_seen.add(p.id));
     all.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};const r=res.ratings[p.id];if(!r)return;const f=res.fatigue[s][p.id]||0;
       q.fit=Math.max(30,Math.round((q.fit??100)-((p.g==='GK'?2:p.g==='CB'?6:8)+f*.16)*(1-(p.stamina-10)/40)));q.played=S.date;
       q.recentR=((q.recentR||[]).concat(r.r)).slice(-5);

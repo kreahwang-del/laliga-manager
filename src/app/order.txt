@@ -103,3 +103,5 @@ app/1021_v310_token.js
 app/1022_v311_lgrule.js
 app/1023_v312_lgrule2.js
 app/1023_v313_perf.js
+app/1024_v318_own_engine.js
+app/1025_v318_gen_stats.js

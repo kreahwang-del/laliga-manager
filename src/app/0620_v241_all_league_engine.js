@@ -40,7 +40,7 @@ setTimeout(()=>{try{if(S&&S.club!=null){eaCatchUp();eaPrefetch()}}catch(e){}},40
 // 시즌이 넘어가면 남은 미리 계산 정리
 {const _roE=rollover;rollover=function(){EA.pre={};EA.q=[];return _roE.apply(this,arguments)}}
 // 설정: 경력 화면 아래 켜기/끄기
-{const _cvE=careerView;careerView=function(){let h=_cvE();try{h+=`<h2>다른 리그 경기 계산</h2><div class="card pad"><p class="note" style="margin:0 0 8px">켜면 해외·2부 리그 경기도 경기 엔진으로 치러 모든 선수의 세부 기록(키패스·빅찬스·크로스·태클·드리블·패스·공중볼)이 쌓입니다. 우리 경기를 보는 동안 미리 계산하고, 덜 끝났으면 진행할 때 기다립니다.</p><button class="chip" data-engall="1" aria-pressed="${S.engAll!==false}">${S.engAll!==false?'켜짐 — 모든 리그 엔진':'꺼짐 — 다른 리그는 빠른 결과'}</button></div>`}catch(e){}return h}}
+{const _cvE=careerView;careerView=function(){let h=_cvE();try{h+=(typeof EA_OWN!=='undefined'&&EA_OWN)?`<h2>다른 리그 경기 계산</h2><div class="card pad"><p class="note" style="margin:0">감독 중인 리그 경기는 경기 엔진으로 치릅니다. 다른 리그·2부·컵·유럽대항전의 다른 경기는 빠른 계산으로 치르고, 세부 기록(슈팅·xG·키패스·패스·태클·드리블·공중볼)은 엔진 경기 기준에 맞춰 만들어 쌓습니다.</p></div>`:`<h2>다른 리그 경기 계산</h2><div class="card pad"><p class="note" style="margin:0 0 8px">켜면 해외·2부 리그 경기도 경기 엔진으로 치러 모든 선수의 세부 기록(키패스·빅찬스·크로스·태클·드리블·패스·공중볼)이 쌓입니다. 우리 경기를 보는 동안 미리 계산하고, 덜 끝났으면 진행할 때 기다립니다.</p><button class="chip" data-engall="1" aria-pressed="${S.engAll!==false}">${S.engAll!==false?'켜짐 — 모든 리그 엔진':'꺼짐 — 다른 리그는 빠른 결과'}</button></div>`}catch(e){}return h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-engall]');if(!b)return;e.preventDefault();e.stopPropagation();S.engAll=S.engAll===false?true:false;save();render();toast(S.engAll!==false?'다른 리그도 경기 엔진으로 계산합니다':'다른 리그는 빠른 결과로 계산합니다')},true);
 
 // v242 미리 계산을 더 일찍: 진행이 멈출 때마다(메일·이적 제안 등으로 멈춘 날 포함) 다음 우리 경기 날까지 미리 계산 시작 → 메뉴를 보는 시간도 계산에 씀

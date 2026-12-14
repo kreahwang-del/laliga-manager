@@ -70,7 +70,7 @@ function poisR(l,u){let k=0,p=Math.exp(-l),s=p;while(u>s&&k<10){k++;p*=l/k;s+=p}
    ③ 평점(결과·득점·도움·무실점·개인 수준 + 편차, 엔진 평균 수준에 맞춤) ④ 경고(시즌 기록용). 컵 경기는 부상만(기록 제외) */
 const FIT_K=.1;function effO(p){return (p.ovr||70)-(100-Math.min(100,p.fit??100))*FIT_K}
 function gN(u1,u2){return Math.sqrt(-2*Math.log(Math.max(1e-9,u1)))*Math.cos(2*Math.PI*u2)}
-function fastAfter(f,H,A,x,y,ev,counts){const k=(f.cup?'c'+f.cup+f.rd:'')+f.d+':'+f.h+':'+f.a;
+function fastAfter(f,H,A,x,y,ev,counts){const k=(f.cup?'c'+f.cup+f.rd:'')+f.d+':'+f.h+':'+f.a;const GN=counts&&typeof gsGen==='function'?gsGen(H,A,x,y,ev,k):null;/* v318 세부 기록 생성 */
   [[H,0,x,y],[A,1,y,x]].forEach(([T,s,gf,ga])=>{const tav=T.xi.reduce((a,p)=>a+(p.ovr||70),0)/Math.max(1,T.xi.length);
     T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};const ip=(.026+(p.inj||8)/20*.065)*(typeof ageInjM==='function'?ageInjM(p):1);
       if(!(q.injD>0)&&hsh('inj'+p.id+k)<ip){let ri=0;q.injD=typeof injDays==='function'?ageInjD(p,injDays('a',()=>hsh('id'+p.id+k+(ri++)))):(5+Math.floor(hsh('id'+p.id+k)*11));if(q.injD>=30)q.injLong=S.season;
@@ -78,7 +78,7 @@ function fastAfter(f,H,A,x,y,ev,counts){const k=(f.cup?'c'+f.cup+f.rd:'')+f.d+':
       if(!counts)return;
       const g=ev.filter(e=>e.pid===p.id&&e.s===s).length,as=ev.filter(e=>e.aid===p.id&&e.s===s).length;const res=gf>ga?.35:gf<ga?-.35:0;const gd=Math.max(-3,Math.min(3,gf-ga))*.08;
       const cs=ga===0?(p.g==='GK'?.6:p.g==='CB'||p.g==='FB'?.35:p.g==='DM'?.15:0):0;const conc=(p.g==='GK'||p.g==='CB'||p.g==='FB')?-Math.max(0,ga-1)*.12:0;
-      let r=FAST_R0+res+gd+g*(p.g==='ST'?.8:.9)+as*.5+cs+conc+((p.ovr||70)-tav)*.02+gN(hsh('r1'+p.id+k),hsh('r2'+p.id+k))*.35;r=Math.round(Math.max(5,Math.min(9.8,r))*10)/10;
+      const gn=GN&&GN[p.id];let r;if(gn&&gn.r!=null){r=gn.r;gsApply(gn,q);if(p.g!=='GK'&&typeof dsAdd==='function')dsAdd(p.id,dsPts(gn.dw,gn.ca))}else r=FAST_R0+res+gd+g*(p.g==='ST'?.8:.9)+as*.5+cs+conc+((p.ovr||70)-tav)*.02+gN(hsh('r1'+p.id+k),hsh('r2'+p.id+k))*.35;r=Math.round(Math.max(5,Math.min(9.8,r))*10)/10;
       q.rs=(q.rs||0)+r;if(T.club===S.club)q.recentR=((q.recentR||[]).concat(r)).slice(-5);
       if(hsh('yc'+p.id+k)<(p.g==='CB'||p.g==='DM'?.2:p.g==='GK'?.03:.12)){q.ss=q.ss||{};q.ss.yc=(q.ss.yc||0)+1}})})}
 const FAST_R0=6.40;
@@ -89,7 +89,7 @@ function fastMatch(f){const H=teamFor(f.h),A=teamFor(f.a);if(!H||!A){f.res={sc:[
     const pick=(w,u)=>{const t=w.reduce((a,b)=>a+b,0);let v=u*t;for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return w.length-1};
     for(let g=0;g<n;g++){const i=pick(W,hsh('g'+g+s+k));const sc=T.xi[i];let as=null;if(hsh('ha'+g+s+k)<.72){const w2=Wa.slice();w2[i]=0;as=T.xi[pick(w2,hsh('as'+g+s+k))]}
       ev.push({m:1+Math.floor(hsh('m'+g+s+k)*90),s,t:'goal',p:sc.name,a:as?as.name:null,pid:sc.id,aid:as?as.id:null})}
-    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)));if(typeof dsAdd==='function')dsAdd(p.id,dsExp(p)*(.7+.6*hsh('ds'+p.id+k)))})});
+    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)));if(typeof dsAdd==='function'&&!(lgM&&typeof gsGen==='function'))dsAdd(p.id,dsExp(p)*(.7+.6*hsh('ds'+p.id+k)))})});
   if(lgM)ev.forEach(e=>{const q=S.ps[e.pid];if(q)q.gl=(q.gl||0)+1;if(e.aid){const qa=S.ps[e.aid];if(qa)qa.as=(qa.as||0)+1}});
   try{fastAfter(f,H,A,x,y,ev,lgM)}catch(e){console.error(e)}
   ev.sort((p,q)=>p.m-q.m);f.res={sc:[x,y],ev:[],fast:1}} /* 저장 용량: 빠른 결과 경기는 득점 기록을 선수 누적(S.ps)에만 남김 */
