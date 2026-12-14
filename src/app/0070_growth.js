@@ -150,6 +150,7 @@ function makeYouth(c,y,o={}){S.genSeq=(S.genSeq||0)+1;const id=9000000+S.genSeq,
   ['gk_save','gk_air','gk_sweep','gk_dist'].forEach(k=>{p[k]=g==='GK'?Math.max(1,Math.min(20,Math.round(Q+1+(H('n'+k)-.5)*3))):1});
   p.wf=H('wf')<.15?4:H('wf')<.8?3:2;p.str=Math.max(1,Math.round(p.aerial*.6+Q*.3));p.comp=Math.max(1,Math.round(Q-2+(H('cp')-.5)*3));p.fk=Math.max(1,Math.round(p.cross*.6+p.shoot*.3));p.pen=Math.max(1,Math.round((p.shoot+p.comp)/2));p.work=Math.max(1,Math.min(20,Math.round(10.5+(H('wk')-.5)*7)));/* v316 활동량: 4~14 고르게(유스는 성향 미확정) */
   if(o.legend){p.legendOf=o.legend.name;p.legendRel=o.rel;inherit(p,o.legend,H)}
+  p.ds=g==='GK'?null:(grade==='S'||grade==='A')?dsOf(p,2):dsOf(p,1);/* 드리블 유형: 유망주(S·A 등급)나 드리블 상위권만 1단계부터 */
   S.gen=S.gen||{};S.gen[id]=p;BASE[id]=p;SQC=null;return p}
 /* 레전드 후계자: S등급 100%(시그니처까지 그대로), A등급 80%, B등급 60%. A·B: 공격·수비 성향 = 레전드 비율 + 나머지는 본인 능력치 예측(로그 평균),
    유형은 같은 포지션이면 그대로, 일반 특성은 하나씩 그 비율 확률로(A 최대 4개·B 3개), 시그니처는 일반 특성으로(A 40%·B 25%) */

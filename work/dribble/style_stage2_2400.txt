@@ -1,0 +1,14 @@
+/tmp/s2b
+  - takeon/m 14.01 win 0.572 carry/m 173.2 loss 0.0233
+  S takeon/m 5.33 win 0.676 carry/m 40.0 loss 0.0190
+  K takeon/m 3.36 win 0.639 carry/m 29.1 loss 0.0207
+  C takeon/m 2.84 win 0.680 carry/m 27.5 loss 0.0183
+  T takeon/m 0.95 win 0.655 carry/m 9.2 loss 0.0208
+  P takeon/m 0.27 win 0.596 carry/m 3.0 loss 0.0219
+/tmp/s2c
+  - takeon/m 14.01 win 0.576 carry/m 173.1 loss 0.0234
+  S takeon/m 5.36 win 0.688 carry/m 40.1 loss 0.0193
+  K takeon/m 3.33 win 0.651 carry/m 29.2 loss 0.0203
+  C takeon/m 2.90 win 0.665 carry/m 27.8 loss 0.0176
+  T takeon/m 0.88 win 0.655 carry/m 9.3 loss 0.0200
+  P takeon/m 0.26 win 0.587 carry/m 3.1 loss 0.0205
