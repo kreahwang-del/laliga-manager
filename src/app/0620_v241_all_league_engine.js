@@ -16,11 +16,11 @@ function eaStart(f){const k=eaKey(f);if(EA.pre[k])return EA.pre[k];let H,A;{cons
    미리 계산이 아예 없던 경기(앱 재실행 직후)는 그 자리에서 팀 구성하지 않고 늦게 반영 대기열(EA.lateQ)에 넣어 조금씩 시작. 시즌 넘김 전에 남은 것이 있으면 그때만 빠른 모델로 마무리 */
 EA.late=0;EA.lateQ=[];
 function eaLateRun(){if(EA.lateT)return;const tick=()=>{EA.lateT=0;if(!EA.lateQ.length)return;if(document.querySelector('.busy')){EA.lateT=setTimeout(tick,300);return}const t0=performance.now();while(EA.lateQ.length&&performance.now()-t0<8){const f=EA.lateQ.shift();if(f.res)continue;const o=EA.pre[eaKey(f)]||eaStart(f);if(!o){EA.fast&&EA.fast(f);continue}eaLateHook(f,o)}if(EA.lateQ.length)EA.lateT=setTimeout(tick,40)};EA.lateT=setTimeout(tick,0)}
-function eaLateHook(f,o){const k=eaKey(f);if(EA.pre[k]===o)delete EA.pre[k];if(o.r){eaApply(f,o.H,o.A,o.r);return}EA.late++;o.p.then(res=>{try{eaApply(f,o.H,o.A,res)}finally{EA.late=Math.max(0,EA.late-1)}})}
+function eaLateHook(f,o){const k=eaKey(f);if(EA.pre[k]===o)delete EA.pre[k];if(o.r){eaApply(f,o.H,o.A,o.r);return}EA.late++;(EA.lh||(EA.lh=new Set())).add(o);o.p.then(res=>{try{if(!o.cut)eaApply(f,o.H,o.A,res)}finally{EA.lh.delete(o);if(!o.cut)EA.late=Math.max(0,EA.late-1)}})}
 function eaLateAdd(f){if(!f||f.res||EA.lateQ.indexOf(f)>=0)return;EA.lateQ.push(f);eaLateRun()}
 {const _fmE=fastMatch;EA.fast=f=>{try{_fmE(f)}catch(e){console.error(e)}};fastMatch=function(f){if(f&&f.__fast){delete f.__fast;return _fmE.apply(this,arguments)}if(!engAllOn()||!eaIsLg(f))return _fmE.apply(this,arguments);try{const k=eaKey(f);let o=EA.pre[k];
     if(!o){if(f.__late){delete f.__late;eaLateAdd(f);return}o=eaStart(f)}if(!o)return _fmE.apply(this,arguments);delete f.__late;
-    if(o.r){delete EA.pre[k];eaApply(f,o.H,o.A,o.r);return}if(typeof simBump==='function')simBump(o.p,'');eaLateHook(f,o)}catch(e){console.error(e);return _fmE.apply(this,arguments)}}}
+    if(o.r){delete EA.pre[k];eaApply(f,o.H,o.A,o.r);return}if(typeof simBump==='function')simBump(o.p,f.d||'');/* v317: 늦게 반영할 리그 경기는 맨 앞('')이 아니라 그 경기 날짜 순서로 → 오래 밀린 경기가 계속 뒤로 밀리지 않음 */eaLateHook(f,o)}catch(e){console.error(e);return _fmE.apply(this,arguments)}}}
 /* 불러오기 직후: 지난 날짜인데 결과 없는 다른 리그 경기(늦게 반영 중 저장된 경우)를 다시 대기열로 */
 function eaCatchUp(){try{if(!engAllOn())return;const L=[];if(S.fixO)S.fixO.forEach(f=>{if(!f.res&&f.d<S.date)L.push(f)});if(S.fxE)for(const lg in S.fxE)S.fxE[lg].forEach(f=>{if(!f.res&&f.d<S.date)L.push(f)});L.sort((a,b)=>a.d<b.d?-1:1).forEach(f=>{EA.lateQ.push(f)});if(L.length)eaLateRun()}catch(e){console.error(e)}}
 /* 시즌 넘김 전: 남은 늦은 경기는 빠른 모델로 마무리(순위·이적 정산이 맞도록) */
@@ -187,3 +187,13 @@ function scrTrimDay(){if(!SCRON())return;const w=winNow();if(!w)return;const dLe
 //  (10시즌 시뮬: 포르투갈 연봉 총액 €321M → 4시즌 만에 €858M, 매출 대비 선수단 비용 58% → 168%) → 소속(또는 갈) 구단 리그 연봉 수준으로 낮춤: ×min(1, (리그 평균 연봉/€2.0M)^0.6) — 예: 포르투갈 ×0.43, 에레디비시 ×0.41, 리그1 ×0.71, 라리가·EPL ×1
 {const _mwL=mktWage;mktWage=function(p,c){const v=_mwL.apply(this,arguments);try{if(typeof MKON==='function'&&!MKON())return v;const cl=c!=null?c:clubOf(p.id);if(cl==null||cl<0||!CLUBS[cl]||typeof lgW!=='function')return v;return v*Math.min(1,Math.pow(lgW(cl)/2.0,.6))}catch(e){return v}}}
 
+
+/* v317 느려짐 대응(사용자 보고 2026-12-15: 시즌이 갈수록 느려짐): 백그라운드 엔진 계산이 '계속' 속도를 못 따라가면 대기열·미리 계산 결과가 쌓여 작업자가 쉬지 않고 돎.
+   ① 지난 날짜·이미 결과가 난 경기의 미리 계산은 버림 ② 아직 보내지 않은 늦은 경기가 EA_CAP을 넘으면 오래된 것부터 빠른 모델로 마무리 ③ 우선순위: 날짜순(급한 경기 끼어들기는 그날 날짜로) */
+const EA_CAP=60;
+function eaTrim(){if(typeof EA==='undefined'||typeof SIMW==='undefined')return;
+  for(const k in EA.pre){const o=EA.pre[k];if(!o||!o.f)continue;if(o.f.res||(o.f.d<S.date&&!o.r&&o.p&&o.p.job&&!o.p.job.sent)){if(typeof simCancel==='function')simCancel(o.p);delete EA.pre[k];if(!o.f.res&&eaIsLg(o.f))EA.fast(o.f)}}
+  const L=[...(EA.lh||[])].filter(o=>o.p&&o.p.job&&!o.p.job.sent&&!o.f.res);if(L.length>EA_CAP){L.sort((a,b)=>a.f.d<b.f.d?-1:1);for(const o of L.slice(0,L.length-EA_CAP)){if(typeof simCancel==='function'&&simCancel(o.p)){o.cut=1;EA.lh.delete(o);EA.late=Math.max(0,EA.late-1);EA.fast(o.f)}}}
+  if(EA.lateQ.length>EA_CAP){const old=EA.lateQ.splice(0,EA.lateQ.length-EA_CAP);old.forEach(f=>{if(!f.res)EA.fast(f)})}}
+{const _dEa=daily;daily=function(){const r=_dEa.apply(this,arguments);try{eaTrim()}catch(e){console.error(e)}return r}}
+{const _roEa=rollover;rollover=function(){try{for(const o of [...(EA.lh||[])]){if(typeof simCancel==='function'&&simCancel(o.p)){o.cut=1;EA.lh.delete(o)}}EA.late=EA.lh?EA.lh.size:0;for(const k in EA.pre){const o=EA.pre[k];if(o&&o.r&&o.f&&!o.f.res&&eaIsLg(o.f)&&o.f.d<=S.date){try{eaApply(o.f,o.H,o.A,o.r)}catch(e){}}else if(o&&o.p&&typeof simCancel==='function')simCancel(o.p);delete EA.pre[k]}}catch(e){console.error(e)}return _roEa.apply(this,arguments)}}
