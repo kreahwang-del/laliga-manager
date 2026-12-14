@@ -89,7 +89,7 @@ function fastMatch(f){const H=teamFor(f.h),A=teamFor(f.a);if(!H||!A){f.res={sc:[
     const pick=(w,u)=>{const t=w.reduce((a,b)=>a+b,0);let v=u*t;for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return w.length-1};
     for(let g=0;g<n;g++){const i=pick(W,hsh('g'+g+s+k));const sc=T.xi[i];let as=null;if(hsh('ha'+g+s+k)<.72){const w2=Wa.slice();w2[i]=0;as=T.xi[pick(w2,hsh('as'+g+s+k))]}
       ev.push({m:1+Math.floor(hsh('m'+g+s+k)*90),s,t:'goal',p:sc.name,a:as?as.name:null,pid:sc.id,aid:as?as.id:null})}
-    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)))})});
+    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)));if(typeof dsAdd==='function')dsAdd(p.id,dsExp(p)*(.7+.6*hsh('ds'+p.id+k)))})});
   if(lgM)ev.forEach(e=>{const q=S.ps[e.pid];if(q)q.gl=(q.gl||0)+1;if(e.aid){const qa=S.ps[e.aid];if(qa)qa.as=(qa.as||0)+1}});
   try{fastAfter(f,H,A,x,y,ev,lgM)}catch(e){console.error(e)}
   ev.sort((p,q)=>p.m-q.m);f.res={sc:[x,y],ev:[],fast:1}} /* 저장 용량: 빠른 결과 경기는 득점 기록을 선수 누적(S.ps)에만 남김 */

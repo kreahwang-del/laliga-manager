@@ -74,6 +74,24 @@ let DEV_TOP=[82,.02,.09];
    평균 간격(시작 데이터 실제 선수 전체, 잠재력−능력): 16세 12.2·17세 11.6·18세 10.4·19세 9.2·20세 7.2·21세 5.4·22세 3.8·23세 2.3·24세 0.7.
    평균보다 간격이 크면 더 크고, 작으면 덜 큼(최대 −1 FC점/년). 생성 유망주(id 900만+)는 시작 간격이 커서 기존 방식 유지 */
 function devGapM(a){return a<18?11.8:Math.max(0,10.4-1.62*(a-18))}
+/* 드리블 유형 성장·감소(사용자 결정 2026-12-14): 성공 횟수(돌파 성공 + 전진 운반×0.1)로 단계 상승, 상한은 드리블 능력치(같은 포지션 70%·90% 선 + 절대 14·16). 빠른 계산 경기는 기대값으로 적립.
+   시즌 말: 드리블이 그 단계 때보다 2 이상 떨어지면(노화 포함) 단계 하락, 스피드 돌파형은 속도 13 미만(29세+)이면 하락, 두 시즌 연속 거의 안 쓰면 하락 */
+const DSG={up:[0,60,150],req:[0,14,16],acq:90,acqA:27,low:15}; // 새 유형 획득: 포지션 상위 10% 드리블·27세 이하만(6시즌 검증에서 보유율 11%→16% 부풀어 강화)
+function dsPts(dw,ca){return (dw||0)+.1*(ca||0)}
+function dsExp(p){if(!p||p.g==='GK')return 0;const t=p.ds?p.ds[0]:null;return .8+Math.max(.2,.15*((p.drib??10)-9))*(t==='S'||t==='K'?1.4:t==='P'?.7:1)}
+function dsAdd(id,v){if(!(v>0))return;const q=S.ps[id]=S.ps[id]||{};q.dsp=Math.round(((q.dsp||0)+v)*10)/10;q.dsS=Math.round(((q.dsS||0)+v)*10)/10}
+function dsGrow(){for(const id in S.ps){const q=S.ps[id];if(!q||!(q.dsp>0)||!BASE[id])continue;const c=clubOf(+id);if(c===RET)continue;const p=pl(+id);if(p.g==='GK')continue;
+  const th=dsPc()[p.g]||[11,13,15],d=p.drib??10;let ds=p.ds?p.ds.slice():null,msg=null;
+  if(!ds){if(q.dsp>=DSG.acq&&d>=Math.max(15,th[2])&&ageAt(p,S.date)<=DSG.acqA){ds=dsOf(Object.assign({},p,{ds:null}),1);if(ds){ds=[ds[0],1,0];msg=`새 드리블 유형 '${DSN[ds[0]]}'을 익혔습니다`}}}
+  else if(ds[1]<3&&q.dsp>=DSG.up[ds[1]]&&d>=Math.max(DSG.req[ds[1]],th[ds[1]])){ds[1]++;msg=`드리블 유형 '${DSN[ds[0]]}' ${ds[1]}단계로 성장`}
+  if(msg){q.ds=ds;q.dsp=0;q.dsD=d;if(c===S.club)inbox('news','',`${p.name} · ${msg}`,`경기에서 돌파·운반 성공이 쌓여 성장했습니다. (드리블 ${d})`)}}}
+function dsSeason(){for(const id in BASE){const p=pl(+id);if(!p.ds||p.g==='GK')continue;const c=clubOf(+id);if(c===RET)continue;const q=S.ps[id]=S.ps[id]||{};
+  const d=p.drib??10,age=ageAt(p,S.date);let ds=p.ds.slice(),lv=ds[1];
+  if(q.dsD==null)q.dsD=d;if(d<=q.dsD-2){lv--;q.dsD=d}else if(d>q.dsD)q.dsD=d;
+  if(ds[0]==='S'&&(p.pace??10)<13&&age>=29)lv--;
+  q.dsLow=(q.dsS||0)<DSG.low?(q.dsLow||0)+1:0;if(q.dsLow>=2){lv--;q.dsLow=0}q.dsS=0;
+  if(lv===ds[1])continue;let msg;if(lv<=0){if(ds[0]==='S'&&d>=14){ds=['K',1,ds[2]];msg=`속도가 떨어져 드리블 유형이 '개인기'로 바뀜`}else{ds=null;msg='드리블 유형을 잃음'}}else{ds[1]=lv;msg=`드리블 유형 '${DSN[ds[0]]}' ${lv}단계로 하락`}
+  q.ds=ds;q.dsp=0;if(c===S.club)inbox('news','',`${p.name} · ${msg}`,`나이·능력치 변화나 출전 부족으로 단계가 내려갔습니다.`)}}
 function devMonthly(){const season=S.season;const done=[];
   for(const id in BASE){const c=clubOf(+id);if(c===RET)continue;const p=pl(+id);const q=S.ps[id]=S.ps[id]||{};
     if(!q.af){q.af={};DEV_KEYS.forEach(k=>{if(p[k]!=null)q.af[k]=p[k]});q.ovrF=p.ovr;if(q.ovrS==null)q.ovrS=p.ovr}
@@ -166,7 +184,7 @@ function legendCheck(p,c){const hist=(BASE[p.id].hist||[0,0]);const same=BASE[p.
     S.legends.push({id:p.id,name:p.name,club:c,g:p.g,foot:p.foot,strengths:top,gt:p.gt,pro:p.pro,hab:p.hab||null,dh:p.dh||null,pst:(typeof pstOf==='function'?pstOf(p):p.pst)||null,surname:p.name.split(' ').slice(-1)[0],nat:p.nat,ret:S.season,apps,cap,done:false});return true}return false}
 // ---- 시즌 정산(7월 1일, 새 시즌 직전) ----
 function worldLevel(){const o=[];for(const id in BASE){const c=clubOf(+id);if(c<0||!LG5.has(CLUBS[c].lg))continue;o.push((S.ps[id]&&S.ps[id].ovrF)??BASE[id].ovr)}o.sort((a,b)=>b-a);const n=Math.min(o.length,CLUBS.filter(c=>LG5.has(c.lg)).length*16);return o.slice(0,n).reduce((a,b)=>a+b,0)/n}
-function devSeasonEnd(){const y=S.season+1,mine=S.club,rep={ret:[],myRet:[],youth:[],legend:[],up:[],down:[]};
+function devSeasonEnd(){const y=S.season+1,mine=S.club,rep={ret:[],myRet:[],youth:[],legend:[],up:[],down:[]};try{dsSeason()}catch(e){console.error(e)}
   // 세계 수준 유지(게임 설계): 닫힌 5대 리그 세계라 실제보다 새 인재 유입이 적음 → 상위 1,536명 평균이 시작 시점보다 낮으면 유스·해외 유입 품질을 올림
   const W0=S.world0??(S.world0=worldLevel()),Wn=worldLevel();S.inBias=Math.max(0,Math.min(14,(S.inBias??4)+(W0-Wn)*1.5));
   // 1) 성장 요약(우리 팀)

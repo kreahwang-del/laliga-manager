@@ -39,7 +39,7 @@ function weekly(){ // 매주: 선수 만족도·이적 요청
     if(h<20&&!q.reqAt&&ageOf(p)<33&&rnd()<.25){q.reqAt=S.date;inbox('request','',`${p.name} 면담 요청: 이적 희망`,`출전 기회가 부족하다며 이적을 원합니다. (만족도 ${q.happy})`,{pid:p.id})}});
 }
 function daily(){
-  if(S.date.endsWith('-01')){const mo=+S.date.slice(5,7);if(mo>=8||mo<=5)devMonthly()}
+  if(S.date.endsWith('-01')){const mo=+S.date.slice(5,7);if(mo>=8||mo<=5){devMonthly();try{dsGrow()}catch(e){console.error(e)}}}
   // 체력 회복·부상 회복
   for(const id in S.ps){const q=S.ps[id];if(q.fit!==undefined&&q.fit<100)q.fit=Math.min(100,q.fit+(q.played===S.date?0:3));if(q.injD>0){q.injD--;if(q.injD===0)q.retFlag=true}}
   // 스카우트
