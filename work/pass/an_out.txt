@@ -1,0 +1,83 @@
+오픈플레이 패스 649801
+전체 성공률 0.774
+-- 길이
+  10-20          n= 259380  0.866
+  20-30          n= 133500  0.811
+  30-40          n=  60761  0.706
+  40+            n=  64519  0.468
+  <10            n= 131641  0.738
+-- 압박
+  0              n= 541596  0.793
+  1              n= 108205  0.682
+-- 높이
+  G              n= 428880  0.907
+  H              n= 135525  0.436
+  L              n=  85396  0.644
+-- 스루
+  False          n= 646571  0.776
+  True           n=   3230  0.363
+-- 크로스
+  0              n= 632467  0.788
+  1              n=  17334  0.283
+-- 시작 구역
+  A              n= 150947  0.698
+  D              n= 156013  0.747
+  M              n= 342841  0.820
+-- 길이x압박
+  15-30/p0       n= 213491  0.851
+  15-30/p1       n=  34894  0.717
+  30+/p0         n= 110354  0.596
+  30+/p1         n=  14926  0.493
+  <15/p0         n= 217751  0.835
+  <15/p1         n=  58385  0.710
+-- 전진(10m+)
+  back           n= 145140  0.962
+  fwd            n= 236518  0.637
+  lat            n= 268143  0.794
+실패 유형 {'miss': 0.633, 'int': 0.254, 'off': 0.02, 'out': 0.094}
+스루 실패 유형 {'miss': 0.513, 'off': 0.2, 'int': 0.256, 'out': 0.031}
+xPass 가중치 [2.734, 0.791, -0.123, -1.25, -0.449, -0.493, -0.005, -2.014, -0.08, -1.457, -0.657, -1.12, 1.379, -0.063, -1.489, 1.059]
+평균 예측 0.774
+선수 451명(600패스+). 실제-기대 잔차 SD 0.0377, 표본오차 SD 0.0110 → 실력 SD 추정 0.0361
+원 성공률 분포 p5 0.633 p25 0.725 p50 0.781 p75 0.833 p95 0.886 max 0.940
+잔차 분포 p5 -0.069 p50 0.006 p95 0.058 max 0.102
+잔차 상위
+  Petr Čech                    Goalkeeper               n=  657 실제 0.711 기대 0.609 +0.102
+  Gorka Iraizoz Moreno         Goalkeeper               n=  931 실제 0.646 기대 0.558 +0.087
+  Germán Darío Lux             Goalkeeper               n=  664 실제 0.580 기대 0.503 +0.077
+  John Terry                   Left Center Back         n=  918 실제 0.915 기대 0.838 +0.077
+  Javier Alejandro Mascherano  Left Center Back         n= 2050 실제 0.918 기대 0.842 +0.075
+  Asier Riesgo Unamuno         Goalkeeper               n=  619 실제 0.522 기대 0.447 +0.074
+  Andrés Eduardo Fernández Moreno Goalkeeper               n=  657 실제 0.635 기대 0.561 +0.074
+  Toni Kroos                   Center Defensive Midfield n= 2334 실제 0.940 기대 0.869 +0.070
+  Gerónimo Rulli               Goalkeeper               n=  822 실제 0.702 기대 0.632 +0.070
+  Jack Butland                 Goalkeeper               n=  603 실제 0.619 기대 0.550 +0.069
+  Andrés Iniesta Luján         Left Center Midfield     n= 1832 실제 0.876 기대 0.809 +0.067
+  Mohamed Naser Elsayed Elneny Right Defensive Midfield n=  721 실제 0.929 기대 0.863 +0.066
+잔차 하위
+  Shane Long                   Center Forward           n=  613 실제 0.625 기대 0.709 -0.085
+  Borja González Tomás         Center Forward           n=  611 실제 0.682 기대 0.767 -0.085
+  Duje Čop                     Right Center Forward     n=  647 실제 0.668 기대 0.758 -0.090
+  Ander Capa Rodríguez         Right Back               n= 1295 실제 0.600 기대 0.694 -0.094
+  Samuel Castillejo Azuaga     Left Midfield            n=  620 실제 0.661 기대 0.755 -0.094
+  Jonathan Rodríguez Menéndez  Left Wing                n=  947 실제 0.616 기대 0.724 -0.109
+  Roberto Soldado Rillo        Left Center Forward      n=  779 실제 0.670 기대 0.779 -0.109
+  Isaac Ajayi Success          Right Wing               n=  684 실제 0.617 기대 0.751 -0.134
+원 성공률 상위
+  Toni Kroos                   Center Defensive Midfield n= 2334 실제 0.940 기대 0.869 +0.070
+  Mohamed Naser Elsayed Elneny Right Defensive Midfield n=  721 실제 0.929 기대 0.863 +0.066
+  Arda Turan                   Left Center Midfield     n=  605 실제 0.921 기대 0.859 +0.062
+  Gerard Piqué Bernabéu        Right Center Back        n= 1968 실제 0.919 기대 0.858 +0.060
+  Javier Alejandro Mascherano  Left Center Back         n= 2050 실제 0.918 기대 0.842 +0.075
+  John Terry                   Left Center Back         n=  918 실제 0.915 기대 0.838 +0.077
+  Gabriel Armando de Abreu     Right Center Back        n= 1042 실제 0.912 기대 0.855 +0.057
+  Sergio Busquets i Burgos     Center Defensive Midfield n= 2286 실제 0.910 기대 0.848 +0.063
+  John Michael Nchekwube Obinna Right Defensive Midfield n= 1200 실제 0.910 기대 0.863 +0.047
+  Sung-Yeung Ki                Left Center Midfield     n= 1151 실제 0.906 기대 0.860 +0.046
+  DM    n= 81 원 0.831 기대 0.808 잔차SD 0.021
+  CM    n= 38 원 0.825 기대 0.807 잔차SD 0.022
+  CB    n= 88 원 0.814 기대 0.791 잔차SD 0.022
+  AM/W  n=102 원 0.749 기대 0.773 잔차SD 0.036
+  FB    n= 97 원 0.740 기대 0.755 잔차SD 0.027
+  GK    n= 18 원 0.653 기대 0.597 잔차SD 0.025
+  ST    n= 27 원 0.702 기대 0.753 잔차SD 0.031
