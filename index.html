@@ -2178,7 +2178,7 @@ function applyMatch(H,Aw,res,counts){
       q.fit=Math.max(30,Math.round((q.fit??100)-((p.g==='GK'?2:p.g==='CB'?6:8)+f*.16)*(1-(p.stamina-10)/40)));q.played=S.date;
       q.recentR=((q.recentR||[]).concat(r.r)).slice(-5);
       if(counts){const so=res.subs[s].find(x=>x.out.id===p.id),si=res.subs[s].find(x=>x.inP.id===p.id);const mn=si?Math.max(1,90-si.m):so?so.m:90;
-        q.apps=(q.apps||0)+1;q.gl=(q.gl||0)+r.g;q.as=(q.as||0)+r.a;q.rs=(q.rs||0)+r.r;q.mins=(q.mins||0)+mn;if(!si)q.starts=(q.starts||0)+1;q.shs=(q.shs||0)+(r.sh||0)}
+        q.apps=(q.apps||0)+1;q.gl=(q.gl||0)+r.g;q.as=(q.as||0)+r.a;q.rs=(q.rs||0)+r.r;q.mins=(q.mins||0)+mn;if(!si)q.starts=(q.starts||0)+1;q.shs=(q.shs||0)+(r.sh||0);if(p.g!=='GK'&&typeof dsAdd==='function')dsAdd(p.id,dsPts(r.dw,r.ca))}
       const ij=(res.inj||[]).find(x=>x.id===p.id&&x.s===s); // 경기 중 부상(거친 태클·비접촉) + 경기 후 가벼운 부상(추정)
       /* v161 경기 후 발견 부상 하향(.012+inj·.026 → .006+inj·.014): 우리 팀(엔진 경기) 경기 관련 부상이 경기당 약 0.63건으로 AI 빠른 경기(실측 0.39)·UEFA 기준(경기당 약 0.45건, Ekstrand 2011)보다 많았음 */if(!(q.injD>0)&&(ij||Math.random()<(.006+p.inj/20*.014)*(typeof ageInjM==='function'?ageInjM(p):1))){q.injD=typeof injDays==='function'?ageInjD(p,injDays(ij?'m':'k')):(ij?(7+Math.floor(Math.random()*(ij.why==='nc'?25:40))):(5+Math.floor(Math.random()*15)));if(q.injD>=30)q.injLong=S.season;if(T.club===S.club){const m=typeof injMsg==='function'?injMsg(p,q.injD,ij?'':'경기 후 통증'):`약 ${Math.max(1,Math.round(q.injD/7))}주 결장 예상입니다.`;if(m)inbox('부상','',`${p.name} 부상`,m)}}});
     if(counts&&T.club===S.club)squadOf(S.club).forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};const on=all.some(x=>x.id===p.id);/*v230: 부상·징계로 못 뛴 경기는 출전 기회 박탈로 집계하지 않음*/if(!on&&((q.injD>0)||(p.ban>0)||(q.ban>0)))return;q.recentApps=(q.recentApps||[]).concat(on?1:0).slice(-8)});
@@ -2293,6 +2293,24 @@ let DEV_TOP=[82,.02,.09];
    평균 간격(시작 데이터 실제 선수 전체, 잠재력−능력): 16세 12.2·17세 11.6·18세 10.4·19세 9.2·20세 7.2·21세 5.4·22세 3.8·23세 2.3·24세 0.7.
    평균보다 간격이 크면 더 크고, 작으면 덜 큼(최대 −1 FC점/년). 생성 유망주(id 900만+)는 시작 간격이 커서 기존 방식 유지 */
 function devGapM(a){return a<18?11.8:Math.max(0,10.4-1.62*(a-18))}
+/* 드리블 유형 성장·감소(사용자 결정 2026-12-14): 성공 횟수(돌파 성공 + 전진 운반×0.1)로 단계 상승, 상한은 드리블 능력치(같은 포지션 70%·90% 선 + 절대 14·16). 빠른 계산 경기는 기대값으로 적립.
+   시즌 말: 드리블이 그 단계 때보다 2 이상 떨어지면(노화 포함) 단계 하락, 스피드 돌파형은 속도 13 미만(29세+)이면 하락, 두 시즌 연속 거의 안 쓰면 하락 */
+const DSG={up:[0,60,150],req:[0,14,16],acq:90,acqA:27,low:15}; // 새 유형 획득: 포지션 상위 10% 드리블·27세 이하만(6시즌 검증에서 보유율 11%→16% 부풀어 강화)
+function dsPts(dw,ca){return (dw||0)+.1*(ca||0)}
+function dsExp(p){if(!p||p.g==='GK')return 0;const t=p.ds?p.ds[0]:null;return .8+Math.max(.2,.15*((p.drib??10)-9))*(t==='S'||t==='K'?1.4:t==='P'?.7:1)}
+function dsAdd(id,v){if(!(v>0))return;const q=S.ps[id]=S.ps[id]||{};q.dsp=Math.round(((q.dsp||0)+v)*10)/10;q.dsS=Math.round(((q.dsS||0)+v)*10)/10}
+function dsGrow(){for(const id in S.ps){const q=S.ps[id];if(!q||!(q.dsp>0)||!BASE[id])continue;const c=clubOf(+id);if(c===RET)continue;const p=pl(+id);if(p.g==='GK')continue;
+  const th=dsPc()[p.g]||[11,13,15],d=p.drib??10;let ds=p.ds?p.ds.slice():null,msg=null;
+  if(!ds){if(q.dsp>=DSG.acq&&d>=Math.max(15,th[2])&&ageAt(p,S.date)<=DSG.acqA){ds=dsOf(Object.assign({},p,{ds:null}),1);if(ds){ds=[ds[0],1,0];msg=`새 드리블 유형 '${DSN[ds[0]]}'을 익혔습니다`}}}
+  else if(ds[1]<3&&q.dsp>=DSG.up[ds[1]]&&d>=Math.max(DSG.req[ds[1]],th[ds[1]])){ds[1]++;msg=`드리블 유형 '${DSN[ds[0]]}' ${ds[1]}단계로 성장`}
+  if(msg){q.ds=ds;q.dsp=0;q.dsD=d;if(c===S.club)inbox('news','',`${p.name} · ${msg}`,`경기에서 돌파·운반 성공이 쌓여 성장했습니다. (드리블 ${d})`)}}}
+function dsSeason(){for(const id in BASE){const p=pl(+id);if(!p.ds||p.g==='GK')continue;const c=clubOf(+id);if(c===RET)continue;const q=S.ps[id]=S.ps[id]||{};
+  const d=p.drib??10,age=ageAt(p,S.date);let ds=p.ds.slice(),lv=ds[1];
+  if(q.dsD==null)q.dsD=d;if(d<=q.dsD-2){lv--;q.dsD=d}else if(d>q.dsD)q.dsD=d;
+  if(ds[0]==='S'&&(p.pace??10)<13&&age>=29)lv--;
+  q.dsLow=(q.dsS||0)<DSG.low?(q.dsLow||0)+1:0;if(q.dsLow>=2){lv--;q.dsLow=0}q.dsS=0;
+  if(lv===ds[1])continue;let msg;if(lv<=0){if(ds[0]==='S'&&d>=14){ds=['K',1,ds[2]];msg=`속도가 떨어져 드리블 유형이 '개인기'로 바뀜`}else{ds=null;msg='드리블 유형을 잃음'}}else{ds[1]=lv;msg=`드리블 유형 '${DSN[ds[0]]}' ${lv}단계로 하락`}
+  q.ds=ds;q.dsp=0;if(c===S.club)inbox('news','',`${p.name} · ${msg}`,`나이·능력치 변화나 출전 부족으로 단계가 내려갔습니다.`)}}
 function devMonthly(){const season=S.season;const done=[];
   for(const id in BASE){const c=clubOf(+id);if(c===RET)continue;const p=pl(+id);const q=S.ps[id]=S.ps[id]||{};
     if(!q.af){q.af={};DEV_KEYS.forEach(k=>{if(p[k]!=null)q.af[k]=p[k]});q.ovrF=p.ovr;if(q.ovrS==null)q.ovrS=p.ovr}
@@ -2385,7 +2403,7 @@ function legendCheck(p,c){const hist=(BASE[p.id].hist||[0,0]);const same=BASE[p.
     S.legends.push({id:p.id,name:p.name,club:c,g:p.g,foot:p.foot,strengths:top,gt:p.gt,pro:p.pro,hab:p.hab||null,dh:p.dh||null,pst:(typeof pstOf==='function'?pstOf(p):p.pst)||null,surname:p.name.split(' ').slice(-1)[0],nat:p.nat,ret:S.season,apps,cap,done:false});return true}return false}
 // ---- 시즌 정산(7월 1일, 새 시즌 직전) ----
 function worldLevel(){const o=[];for(const id in BASE){const c=clubOf(+id);if(c<0||!LG5.has(CLUBS[c].lg))continue;o.push((S.ps[id]&&S.ps[id].ovrF)??BASE[id].ovr)}o.sort((a,b)=>b-a);const n=Math.min(o.length,CLUBS.filter(c=>LG5.has(c.lg)).length*16);return o.slice(0,n).reduce((a,b)=>a+b,0)/n}
-function devSeasonEnd(){const y=S.season+1,mine=S.club,rep={ret:[],myRet:[],youth:[],legend:[],up:[],down:[]};
+function devSeasonEnd(){const y=S.season+1,mine=S.club,rep={ret:[],myRet:[],youth:[],legend:[],up:[],down:[]};try{dsSeason()}catch(e){console.error(e)}
   // 세계 수준 유지(게임 설계): 닫힌 5대 리그 세계라 실제보다 새 인재 유입이 적음 → 상위 1,536명 평균이 시작 시점보다 낮으면 유스·해외 유입 품질을 올림
   const W0=S.world0??(S.world0=worldLevel()),Wn=worldLevel();S.inBias=Math.max(0,Math.min(14,(S.inBias??4)+(W0-Wn)*1.5));
   // 1) 성장 요약(우리 팀)
@@ -2560,7 +2578,7 @@ function weekly(){ // 매주: 선수 만족도·이적 요청
     if(h<20&&!q.reqAt&&ageOf(p)<33&&rnd()<.25){q.reqAt=S.date;inbox('request','',`${p.name} 면담 요청: 이적 희망`,`출전 기회가 부족하다며 이적을 원합니다. (만족도 ${q.happy})`,{pid:p.id})}});
 }
 function daily(){
-  if(S.date.endsWith('-01')){const mo=+S.date.slice(5,7);if(mo>=8||mo<=5)devMonthly()}
+  if(S.date.endsWith('-01')){const mo=+S.date.slice(5,7);if(mo>=8||mo<=5){devMonthly();try{dsGrow()}catch(e){console.error(e)}}}
   // 체력 회복·부상 회복
   for(const id in S.ps){const q=S.ps[id];if(q.fit!==undefined&&q.fit<100)q.fit=Math.min(100,q.fit+(q.played===S.date?0:3));if(q.injD>0){q.injD--;if(q.injD===0)q.retFlag=true}}
   // 스카우트
@@ -4049,7 +4067,7 @@ function finSheet(){const c=CLUBS[S.club],wb=wageBill(S.club),cap=c.wageCap*1e6;
   <div class="lbl">거래 내역</div>${S.fin.log.slice(0,30).map(x=>`<div class="li" style="padding:6px 0"><span class="nm"><b>${esc(x.t)}</b><span>${fmtD(x.d)}</span></span><span class="num" style="color:${x.v<0?'var(--bad)':'var(--good)'}">${money(x.v)}</span></div>`).join('')||'<p class="note">아직 거래가 없습니다.</p>'}</div>`)}
 // 사전 계약 합류(7월 1일)
 const _roll=rollover;rollover=function(){_roll();(S.pre||[]).forEach(x=>{setP(x.id,{club:S.club,wage:x.wage,cEnd:x.cEnd,promise:x.role,joined:S.date});inbox('contract','',`${pl(x.id).name} 합류`,'사전 계약한 선수가 팀에 합류했습니다.')});S.pre=[]};
-const APPV=316;
+const APPV=317;
 
 // ================= 4-3단계: 감독 커리어 =================
 // 평판·이사회 신뢰(주간 평가, 경고·최후통첩·경질)·계약·제안·지원·사임, AI 감독(실명·은퇴·신인 등장)
@@ -4365,7 +4383,7 @@ function fastMatch(f){const H=teamFor(f.h),A=teamFor(f.a);if(!H||!A){f.res={sc:[
     const pick=(w,u)=>{const t=w.reduce((a,b)=>a+b,0);let v=u*t;for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return w.length-1};
     for(let g=0;g<n;g++){const i=pick(W,hsh('g'+g+s+k));const sc=T.xi[i];let as=null;if(hsh('ha'+g+s+k)<.72){const w2=Wa.slice();w2[i]=0;as=T.xi[pick(w2,hsh('as'+g+s+k))]}
       ev.push({m:1+Math.floor(hsh('m'+g+s+k)*90),s,t:'goal',p:sc.name,a:as?as.name:null,pid:sc.id,aid:as?as.id:null})}
-    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)))})});
+    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)));if(typeof dsAdd==='function')dsAdd(p.id,dsExp(p)*(.7+.6*hsh('ds'+p.id+k)))})});
   if(lgM)ev.forEach(e=>{const q=S.ps[e.pid];if(q)q.gl=(q.gl||0)+1;if(e.aid){const qa=S.ps[e.aid];if(qa)qa.as=(qa.as||0)+1}});
   try{fastAfter(f,H,A,x,y,ev,lgM)}catch(e){console.error(e)}
   ev.sort((p,q)=>p.m-q.m);f.res={sc:[x,y],ev:[],fast:1}} /* 저장 용량: 빠른 결과 경기는 득점 기록을 선수 누적(S.ps)에만 남김 */
@@ -6949,11 +6967,11 @@ function eaStart(f){const k=eaKey(f);if(EA.pre[k])return EA.pre[k];let H,A;{cons
    미리 계산이 아예 없던 경기(앱 재실행 직후)는 그 자리에서 팀 구성하지 않고 늦게 반영 대기열(EA.lateQ)에 넣어 조금씩 시작. 시즌 넘김 전에 남은 것이 있으면 그때만 빠른 모델로 마무리 */
 EA.late=0;EA.lateQ=[];
 function eaLateRun(){if(EA.lateT)return;const tick=()=>{EA.lateT=0;if(!EA.lateQ.length)return;if(document.querySelector('.busy')){EA.lateT=setTimeout(tick,300);return}const t0=performance.now();while(EA.lateQ.length&&performance.now()-t0<8){const f=EA.lateQ.shift();if(f.res)continue;const o=EA.pre[eaKey(f)]||eaStart(f);if(!o){EA.fast&&EA.fast(f);continue}eaLateHook(f,o)}if(EA.lateQ.length)EA.lateT=setTimeout(tick,40)};EA.lateT=setTimeout(tick,0)}
-function eaLateHook(f,o){const k=eaKey(f);if(EA.pre[k]===o)delete EA.pre[k];if(o.r){eaApply(f,o.H,o.A,o.r);return}EA.late++;o.p.then(res=>{try{eaApply(f,o.H,o.A,res)}finally{EA.late=Math.max(0,EA.late-1)}})}
+function eaLateHook(f,o){const k=eaKey(f);if(EA.pre[k]===o)delete EA.pre[k];if(o.r){eaApply(f,o.H,o.A,o.r);return}EA.late++;(EA.lh||(EA.lh=new Set())).add(o);o.p.then(res=>{try{if(!o.cut)eaApply(f,o.H,o.A,res)}finally{EA.lh.delete(o);if(!o.cut)EA.late=Math.max(0,EA.late-1)}})}
 function eaLateAdd(f){if(!f||f.res||EA.lateQ.indexOf(f)>=0)return;EA.lateQ.push(f);eaLateRun()}
 {const _fmE=fastMatch;EA.fast=f=>{try{_fmE(f)}catch(e){console.error(e)}};fastMatch=function(f){if(f&&f.__fast){delete f.__fast;return _fmE.apply(this,arguments)}if(!engAllOn()||!eaIsLg(f))return _fmE.apply(this,arguments);try{const k=eaKey(f);let o=EA.pre[k];
     if(!o){if(f.__late){delete f.__late;eaLateAdd(f);return}o=eaStart(f)}if(!o)return _fmE.apply(this,arguments);delete f.__late;
-    if(o.r){delete EA.pre[k];eaApply(f,o.H,o.A,o.r);return}if(typeof simBump==='function')simBump(o.p,'');eaLateHook(f,o)}catch(e){console.error(e);return _fmE.apply(this,arguments)}}}
+    if(o.r){delete EA.pre[k];eaApply(f,o.H,o.A,o.r);return}if(typeof simBump==='function')simBump(o.p,f.d||'');/* v317: 늦게 반영할 리그 경기는 맨 앞('')이 아니라 그 경기 날짜 순서로 → 오래 밀린 경기가 계속 뒤로 밀리지 않음 */eaLateHook(f,o)}catch(e){console.error(e);return _fmE.apply(this,arguments)}}}
 /* 불러오기 직후: 지난 날짜인데 결과 없는 다른 리그 경기(늦게 반영 중 저장된 경우)를 다시 대기열로 */
 function eaCatchUp(){try{if(!engAllOn())return;const L=[];if(S.fixO)S.fixO.forEach(f=>{if(!f.res&&f.d<S.date)L.push(f)});if(S.fxE)for(const lg in S.fxE)S.fxE[lg].forEach(f=>{if(!f.res&&f.d<S.date)L.push(f)});L.sort((a,b)=>a.d<b.d?-1:1).forEach(f=>{EA.lateQ.push(f)});if(L.length)eaLateRun()}catch(e){console.error(e)}}
 /* 시즌 넘김 전: 남은 늦은 경기는 빠른 모델로 마무리(순위·이적 정산이 맞도록) */
@@ -7120,6 +7138,16 @@ function scrTrimDay(){if(!SCRON())return;const w=winNow();if(!w)return;const dLe
 //  (10시즌 시뮬: 포르투갈 연봉 총액 €321M → 4시즌 만에 €858M, 매출 대비 선수단 비용 58% → 168%) → 소속(또는 갈) 구단 리그 연봉 수준으로 낮춤: ×min(1, (리그 평균 연봉/€2.0M)^0.6) — 예: 포르투갈 ×0.43, 에레디비시 ×0.41, 리그1 ×0.71, 라리가·EPL ×1
 {const _mwL=mktWage;mktWage=function(p,c){const v=_mwL.apply(this,arguments);try{if(typeof MKON==='function'&&!MKON())return v;const cl=c!=null?c:clubOf(p.id);if(cl==null||cl<0||!CLUBS[cl]||typeof lgW!=='function')return v;return v*Math.min(1,Math.pow(lgW(cl)/2.0,.6))}catch(e){return v}}}
 
+
+/* v317 느려짐 대응(사용자 보고 2026-12-15: 시즌이 갈수록 느려짐): 백그라운드 엔진 계산이 '계속' 속도를 못 따라가면 대기열·미리 계산 결과가 쌓여 작업자가 쉬지 않고 돎.
+   ① 지난 날짜·이미 결과가 난 경기의 미리 계산은 버림 ② 아직 보내지 않은 늦은 경기가 EA_CAP을 넘으면 오래된 것부터 빠른 모델로 마무리 ③ 우선순위: 날짜순(급한 경기 끼어들기는 그날 날짜로) */
+const EA_CAP=60;
+function eaTrim(){if(typeof EA==='undefined'||typeof SIMW==='undefined')return;
+  for(const k in EA.pre){const o=EA.pre[k];if(!o||!o.f)continue;if(o.f.res||(o.f.d<S.date&&!o.r&&o.p&&o.p.job&&!o.p.job.sent)){if(typeof simCancel==='function')simCancel(o.p);delete EA.pre[k];if(!o.f.res&&eaIsLg(o.f))EA.fast(o.f)}}
+  const L=[...(EA.lh||[])].filter(o=>o.p&&o.p.job&&!o.p.job.sent&&!o.f.res);if(L.length>EA_CAP){L.sort((a,b)=>a.f.d<b.f.d?-1:1);for(const o of L.slice(0,L.length-EA_CAP)){if(typeof simCancel==='function'&&simCancel(o.p)){o.cut=1;EA.lh.delete(o);EA.late=Math.max(0,EA.late-1);EA.fast(o.f)}}}
+  if(EA.lateQ.length>EA_CAP){const old=EA.lateQ.splice(0,EA.lateQ.length-EA_CAP);old.forEach(f=>{if(!f.res)EA.fast(f)})}}
+{const _dEa=daily;daily=function(){const r=_dEa.apply(this,arguments);try{eaTrim()}catch(e){console.error(e)}return r}}
+{const _roEa=rollover;rollover=function(){try{for(const o of [...(EA.lh||[])]){if(typeof simCancel==='function'&&simCancel(o.p)){o.cut=1;EA.lh.delete(o)}}EA.late=EA.lh?EA.lh.size:0;for(const k in EA.pre){const o=EA.pre[k];if(o&&o.r&&o.f&&!o.f.res&&eaIsLg(o.f)&&o.f.d<=S.date){try{eaApply(o.f,o.H,o.A,o.r)}catch(e){}}else if(o&&o.p&&typeof simCancel==='function')simCancel(o.p);delete EA.pre[k]}}catch(e){console.error(e)}return _roEa.apply(this,arguments)}}
 // ================= v247 구단 매출 보정 · 선수단 비용 비율 규정(SCR) — 사용자 요청 =================
 // ① 매출 보정: 딜로이트 머니리그에 없는 구단 매출은 '스쿼드 가치 추정'이라 5대 리그 밖이 크게 부풀려져 있었음(예: 벤피카 €718M·아약스 €700M·갈라타사라이 €792M → 리그 전체가 실제의 5~14배)
 //    리그 실제 매출(2023/24)에 맞춰 딜로이트 외 구단 매출·연봉 한도에 배율: 5대 리그 = Deloitte Annual Review 2025(EPL £6.3bn·분데스 €3.8bn·라리가 €3.8bn·세리에A €2.9bn·리그1 €2.6bn)에서 딜로이트 머니리그 구단 몫을 뺀 나머지
