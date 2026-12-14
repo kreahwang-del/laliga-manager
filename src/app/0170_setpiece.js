@@ -174,9 +174,9 @@ function sheet(html){closeSheet();const d=document.createElement('div');d.classN
 function closeSheet(){const s=$('#scrim');if(s)s.remove()}
 function playerSheet(id){
   const p=pl(id),c=clubOf(id),mine=c===S.club,k=know(id),w=winNow();
-  const keys=p.g==='GK'?GKA:OUTA; const r=[7,4,2,0][k];
-  const attr=a=>{const v=p[a];const lo=Math.max(1,v-Math.round(r/2)),hi=Math.min(20,v+Math.round(r/2));
-    return `<div class="attr"><span>${AN[a]}</span><div class="bar">${k>=3?`<i style="left:0;width:${v/20*100}%;background:${v>=16?'var(--amber)':v>=12?'var(--good)':'var(--faint)'}"></i>`:`<i style="left:${(lo-1)/20*100}%;width:${(hi-lo+1)/20*100}%;background:var(--faint)"></i>`}</div><span class="num">${k>=3?v:`${lo}-${hi}`}</span></div>`};
+  const keys=p.g==='GK'?GKA:OUTA.concat(['work'])/* v316 활동량 표시 */; const r=[7,4,2,0][k];
+  const attr=a=>{const v=a==='work'?(p.work??workOf(p)):p[a];const lab=a==='work'&&p.wEst?AN[a]+'<small class="note">(추정)</small>':AN[a];const lo=Math.max(1,v-Math.round(r/2)),hi=Math.min(20,v+Math.round(r/2));
+    return `<div class="attr"><span>${lab}</span><div class="bar">${k>=3?`<i style="left:0;width:${v/20*100}%;background:${v>=16?'var(--amber)':v>=12?'var(--good)':'var(--faint)'}"></i>`:`<i style="left:${(lo-1)/20*100}%;width:${(hi-lo+1)/20*100}%;background:var(--faint)"></i>`}</div><span class="num">${k>=3?v:`${lo}-${hi}`}</span></div>`};
   const o=ovrShown(p), neg=S.negs[id], inW=S.watch.includes(id), sc=S.scouts.some(s=>s.id===id);
   const ml=monthsLeft(p), pre=!mine&&c!==FA&&ml<=6;
   let actions='';

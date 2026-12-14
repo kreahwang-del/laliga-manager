@@ -148,7 +148,7 @@ function makeYouth(c,y,o={}){S.genSeq=(S.genSeq||0)+1;const id=9000000+S.genSeq,
     youth:{grade,y,est:H('ge')<.2?GRADES[Math.max(0,Math.min(4,GRADES.findIndex(x=>x[0]===grade)+(H('ge2')<.5?-1:1)))][0]:grade},hg:age<=17?Math.floor(H('hg')*6):Math.floor(H('hg')*3)};
   OUTA.forEach((k,i)=>{p[k]=Math.max(1,Math.min(20,Math.round(Q+OFF10[g][i]+(strong.includes(k)?2+H('b'+k)*2:0)+(H('n'+k)-.5)*2)))});
   ['gk_save','gk_air','gk_sweep','gk_dist'].forEach(k=>{p[k]=g==='GK'?Math.max(1,Math.min(20,Math.round(Q+1+(H('n'+k)-.5)*3))):1});
-  p.wf=H('wf')<.15?4:H('wf')<.8?3:2;p.str=Math.max(1,Math.round(p.aerial*.6+Q*.3));p.comp=Math.max(1,Math.round(Q-2+(H('cp')-.5)*3));p.fk=Math.max(1,Math.round(p.cross*.6+p.shoot*.3));p.pen=Math.max(1,Math.round((p.shoot+p.comp)/2));
+  p.wf=H('wf')<.15?4:H('wf')<.8?3:2;p.str=Math.max(1,Math.round(p.aerial*.6+Q*.3));p.comp=Math.max(1,Math.round(Q-2+(H('cp')-.5)*3));p.fk=Math.max(1,Math.round(p.cross*.6+p.shoot*.3));p.pen=Math.max(1,Math.round((p.shoot+p.comp)/2));p.work=Math.max(1,Math.min(20,Math.round(10.5+(H('wk')-.5)*7)));/* v316 활동량: 4~14 고르게(유스는 성향 미확정) */
   if(o.legend){p.legendOf=o.legend.name;p.legendRel=o.rel;inherit(p,o.legend,H)}
   S.gen=S.gen||{};S.gen[id]=p;BASE[id]=p;SQC=null;return p}
 /* 레전드 후계자: S등급 100%(시그니처까지 그대로), A등급 80%, B등급 60%. A·B: 공격·수비 성향 = 레전드 비율 + 나머지는 본인 능력치 예측(로그 평균),
