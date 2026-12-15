@@ -35,16 +35,17 @@ function benchMine(){try{const xi=(S.xi||[]).map(id=>id!=null?pl(id):null).filte
     const xi=new Set(S.xi||[]);const cand=squadOf(c).filter(p=>!xi.has(p.id)&&canUse(p)&&!((S.ps[p.id]||{}).injD>0)&&!(p.ban>0)).sort((a,b)=>(bs.has(b.id)-bs.has(a.id))||b.ovr-a.ovr);
     const kr=lgRaw(c)==='KR';const ku=kr?[...(S.xi||[])].map(id=>id!=null?pl(id):null).filter(p=>p&&kU22(p)).length+B.filter(kU22).length:0;
     const info=[`벤치 ${B.length}/${N}명`];if(kr)info.push(`U22 ${ku}/2${ku<2?` → 명단 ${18+ku}명`:''}`);const x=lgExtraChips(c);if(x)info.push(x);
-    /* v322 벤치 카드 기본 접힘(교체 명단과 중복 정리, 사용자 요청 2026-12-15) — 교체 명단 줄에 벤치 선수 먼저, 벤치 밖은 흐리게 */
-    const auto=!(Array.isArray(S.bench)&&S.bench.length),op=!!(UI.fold&&UI.fold.bsel);
-    const card=`<section class="card pad fsec${op?' open':''}" style="margin:8px 0"><h2 style="margin-top:0;font-size:inherit" data-fold="bsel" role="button" aria-expanded="${op}">경기 명단 벤치 · ${info.join(' · ')}${auto?' · 자동':''}<span class="ftg">${op?'접기 ▲':'고르기 ▼'}</span></h2><div><div style="display:flex;justify-content:flex-end"><button class="chip" data-bauto="1" aria-pressed="${auto}">자동</button></div>
-      <p class="note" style="margin:6px 0">경기 중 교체는 여기 벤치에 넣은 선수만 할 수 있습니다(${esc(LGN[lgRaw(c)]||'리그')} 규정 ${N}명, 유럽대항전 ${BENCH_EU}명). 눌러서 넣고 빼세요. 자동이면 능력 순(골키퍼 1명 포함).</p>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${cand.map(p=>`<button class="chip" data-bsel="${p.id}" aria-pressed="${bs.has(p.id)}">${esc(p.g)} ${esc(shortName(p.name))} ${p.ovr}${kr&&kU22(p)?' U22':''}</button>`).join('')}</div></div></section>`;
-    let h2=h;const bi=h2.indexOf('<div class="bench">');if(bi>=0){const be=h2.indexOf('</div>\n',bi);const re=/<div class="bch" data-bench="(\d+)">[\s\S]*?<\/div>/g;const seg=h2.slice(bi);const items=[];let m;while((m=re.exec(seg))&&items.length<80){items.push([+m[1],m[0],m.index]);if(!seg.slice(m.index+m[0].length).startsWith('<div class="bch"'))break}
-      if(items.length){const st=bi+items[0][2],en=bi+items[items.length-1][2]+items[items.length-1][1].length;const ord=items.slice().sort((x,y)=>bs.has(y[0])-bs.has(x[0]));
-        h2=h2.slice(0,st)+ord.map(([id,t])=>bs.has(id)?t:t.replace('class="bch"','class="bch bout" style="opacity:.45"').replace('</small>','</small><span class="note" style="margin:0;font-size:11px">벤치 밖</span>')).join('')+h2.slice(en)}}
-    h2=h2.replace('<h2>교체 명단 · 눌러서 정보, 길게 눌러 경기장으로 끌기</h2>',`<h2>교체 명단 · 벤치 ${B.length}명 먼저 · 길게 눌러 경기장으로</h2>`);
-    const i=h2.indexOf('<h2>교체 명단');return i>=0?h2.slice(0,i)+card+h2.slice(i):h2+card}catch(e){console.error(e);return h}}}
+    /* v322 벤치 카드와 교체 명단을 하나로(사용자 선택 2026-12-15 '하나로 완전히 합치기'): 교체 명단 줄에서 벤치 선수 먼저·밝게, 벤치 밖은 흐리게.
+       선수를 누르면 'ⓘ 정보' 옆에 '벤치 넣기/빼기', 길게 눌러 경기장으로 끌기는 그대로 */
+    const auto=!(Array.isArray(S.bench)&&S.bench.length),cs=new Set(cand.map(p=>p.id));
+    const card=`<h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">교체 명단 · ${info.join(' · ')}<button class="chip" data-bauto="1" aria-pressed="${auto}" style="margin-left:auto">자동</button></h2>
+      <p class="note" style="margin:0 0 6px">경기 중 교체는 벤치 선수만 할 수 있습니다(${esc(LGN[lgRaw(c)]||'리그')} 규정 ${N}명, 유럽대항전 ${BENCH_EU}명). 선수를 누르면 정보·벤치 넣기/빼기, 길게 눌러 경기장으로 끌기. 자동이면 능력 순(골키퍼 1명 포함).</p>`;
+    let h2=h;const bi=h2.indexOf('<div class="bench">');if(bi>=0){const re=/<div class="bch" data-bench="(\d+)">[\s\S]*?<\/div>/g;const seg=h2.slice(bi);const items=[];let m;while((m=re.exec(seg))&&items.length<80){items.push([+m[1],m[0],m.index]);if(!seg.slice(m.index+m[0].length).startsWith('<div class="bch"'))break}
+      if(items.length){const a0=bi+items[0][2],a1=bi+items[items.length-1][2]+items[items.length-1][1].length;const ord=items.slice().sort((x,y)=>bs.has(y[0])-bs.has(x[0]));
+        h2=h2.slice(0,a0)+ord.map(([id,t])=>{const on=bs.has(id),p=pl(id);let u=on?t.replace('class="bch"','class="bch" style="border-color:var(--amber)"'):t.replace('class="bch"','class="bch bout" style="opacity:.5"').replace('</small>','</small><span class="note" style="margin:0;font-size:11px">벤치 밖</span>');
+          if(kr&&p&&kU22(p))u=u.replace('</small>','</small><span class="note" style="margin:0;font-size:11px">U22</span>');
+          if(TAC.bsel===id&&(on||cs.has(id)))u=u.replace(/<\/div>$/,`<button class="ib" data-bsel="${id}">${on?'벤치 빼기':'벤치 넣기'}</button></div>`);return u}).join('')+h2.slice(a1)}}
+    const H0='<h2>교체 명단 · 눌러서 정보, 길게 눌러 경기장으로 끌기</h2>';return h2.includes(H0)?h2.replace(H0,card):h2+card}catch(e){console.error(e);return h}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel],[data-bauto]');if(!b||!S)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.bauto){S.bench=null;save();render();toast('벤치를 자동으로 고릅니다');return}
   const id=+b.dataset.bsel,N=benchN(S.club);let cur=Array.isArray(S.bench)&&S.bench.length?S.bench.slice():benchMine().map(p=>p.id);
