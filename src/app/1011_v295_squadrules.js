@@ -74,7 +74,10 @@ function sqrIntro(){try{if(!S||unemp()||!sqrOn())return;const lg=sqrLg(S.club);i
   M.sqrSeen=M.sqrSeen||new Set();for(const p of M.m.T[M.me].xi)if(p&&isFor(p,S.club))M.sqrSeen.add(p.id);
   if(M.sqrSeen.size<R.m)return L;return L.filter(p=>!isFor(p,S.club)||M.sqrSeen.has(p.id))}catch(e){return L}}}
 // v297 자동 선발도 외국인 규정 반영(사용자 요청 2026-11-06): 한도를 넘으면 선발된 외국인 중 가장 약한 선수를 후보에서 빼고 다시 뽑음(포지션 배치까지 다시 최적화)
-function sqrAutoPick(){const form=S.tac.form.base;let pool=squadOf(S.club).filter(canUse);let xi=E3.autoPick(pool,form);const R=sqrRule(S.club);if(!sqrOn()||!R||!R.m)return xi;
+/* v324 골키퍼 비상 소집(사용자 제보 2026-12-16 '자동 선발하면 공격수가 골키퍼에'): 1군에서 뛸 수 있는 골키퍼가 부상·정지·대표팀 차출로 모두 빠지면 2군 골키퍼(나이 제한 무시)를 선발 후보에 넣음. 그래도 없으면 알림 */
+function gkOkNow(p){return p&&p.g==='GK'&&!(p.injD>0)&&!(p.ban>0)&&!p.ntAway}
+function sqrPool(){let pool=squadOf(S.club).filter(canUse);if(!pool.some(gkOkNow)){const e=squadOf(S.club).filter(gkOkNow).sort((a,b)=>b.ovr-a.ovr)[0];if(e){pool=pool.concat([e]);setTimeout(()=>{try{toast(`뛸 수 있는 1군 골키퍼가 없어 2군 ${shortName(e.name)}를 비상 소집했습니다`)}catch(_){}},1400)}else setTimeout(()=>{try{toast('뛸 수 있는 골키퍼가 한 명도 없습니다. 골키퍼 영입이 필요합니다')}catch(_){}},1400)}return pool}
+function sqrAutoPick(){const form=S.tac.form.base;let pool=sqrPool();let xi=E3.autoPick(pool,form);const R=sqrRule(S.club);if(!sqrOn()||!R||!R.m)return xi;
   for(let k=0;k<12;k++){const ps=xi.map(id=>id!=null?pl(id):null).filter(Boolean);const f=ps.filter(p=>isFor(p,S.club));if(f.length<=R.m)break;const w=f.sort((a,b)=>a.ovr-b.ovr)[0];pool=pool.filter(p=>p.id!==w.id);if(pool.length<11)break;xi=E3.autoPick(pool,form)}
   setTimeout(()=>{try{const k=sqrMyCheck();if(k)toast(`외국인 ${k.n}/${k.m}명 규정에 맞춰 선발했습니다`)}catch(e){}},1200);return xi}
 // v305 스쿼드 탭 외국인 요약·선수 표시(사용자 요청 2026-11-08)
