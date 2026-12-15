@@ -4071,7 +4071,7 @@ function finSheet(){const c=CLUBS[S.club],wb=wageBill(S.club),cap=c.wageCap*1e6;
   <div class="lbl">거래 내역</div>${S.fin.log.slice(0,30).map(x=>`<div class="li" style="padding:6px 0"><span class="nm"><b>${esc(x.t)}</b><span>${fmtD(x.d)}</span></span><span class="num" style="color:${x.v<0?'var(--bad)':'var(--good)'}">${money(x.v)}</span></div>`).join('')||'<p class="note">아직 거래가 없습니다.</p>'}</div>`)}
 // 사전 계약 합류(7월 1일)
 const _roll=rollover;rollover=function(){_roll();(S.pre||[]).forEach(x=>{setP(x.id,{club:S.club,wage:x.wage,cEnd:x.cEnd,promise:x.role,joined:S.date});inbox('contract','',`${pl(x.id).name} 합류`,'사전 계약한 선수가 팀에 합류했습니다.')});S.pre=[]};
-const APPV=321;
+const APPV=322;
 
 // ================= 4-3단계: 감독 커리어 =================
 // 평판·이사회 신뢰(주간 평가, 경고·최후통첩·경질)·계약·제안·지원·사임, AI 감독(실명·은퇴·신인 등장)
@@ -8526,8 +8526,11 @@ function sqrAutoFix(silent){const k=sqrMyCheck();if(!k||k.n<=k.m)return [];const
 {const _sm=startMatch;startMatch=function(fx){try{if(fx&&!fx.eu&&(fx.h===S.club||fx.a===S.club)){const sw=sqrAutoFix(true);if(sw.length)inbox('news','',`외국인 출전 한도로 선발 조정`,`${LGN[sqrLg(S.club)]||'리그'} 규정(경기 명단 외국인 ${sqrRule(S.club).m}명)에 맞춰 ${sw.map(([a,b])=>`${a.name} 대신 ${b.name}`).join(', ')} 선발.`)}}catch(e){console.error(e)}return _sm.apply(this,arguments)}}
 // ---- 화면: 전술 탭 카운터·자동 맞춤, 규정 안내, 감독 탭 켜기/끄기 ----
 function sqrRuleTxt(c){const R=sqrRule(c);const a=[];if(R&&R.m)a.push(`경기 명단(선발+벤치) 외국인 ${R.m}명`);if(R&&R.h)a.push(`1군 외국인 ${R.h}명`);a.push(`1군 등록 ${SQMAX}명 · 계약 선수 ${OWNMAX}명`);return a.join(' · ')}
+/* v322 전술 화면 위쪽 안내 상자(리그 규정·대표팀 차출)를 한 줄로 접기 — 기본 접힘, 펼친 상태는 화면을 다시 그려도 유지(사용자 요청 2026-12-15) */
+const TFOLD={};
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-tfold]');if(!d||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();TFOLD[d.dataset.tfold]=!TFOLD[d.dataset.tfold];render()},true);
 {const _tv=tacView;tacView=function(){const h=_tv.apply(this,arguments);try{if(!sqrOn()||!S||unemp())return h;const k=sqrMyCheck();const R=sqrRule(S.club);
-  const box=`<div class="card pad" style="margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="note" style="margin:0;flex:1;min-width:160px">${esc(LGN[sqrLg(S.club)]||'리그')} 규정: ${sqrRuleTxt(S.club)}</span>${k?`<b class="num" style="color:${k.n>k.m?'var(--bad)':'var(--text)'}">선발 외국인 ${k.n}/${k.m}</b>${k.n>k.m?'<button class="chip" data-sqrfix="1">자동 맞춤</button>':''}`:''}${R&&R.h?`<span class="note" style="margin:0">보유 ${forCnt(S.club)}/${R.h}</span>`:''}${(()=>{if(!R||!R.m||!k)return '';const xi=new Set(S.xi);const d=squadOf(S.club).filter(p=>!xi.has(p.id)&&!isFor(p,S.club)&&canUse(p)).length;return d<3?`<span class="note" style="margin:0;width:100%;color:var(--bad)">교체로 쓸 수 있는 자국 선수가 ${d}명뿐입니다. 외국인이 한도만큼 뛰면 교체할 선수가 부족할 수 있으니 자국 선수 영입을 권합니다.</span>`:''})()}</div>`;/* v300 벤치 자국 선수 부족 경고(광주 1군 17명 중 외국인 9명 → 부상 교체 목록이 비어 멈춤) */
+  const box=`<div class="card pad tfold${TFOLD.rule?' open':''}" style="margin-bottom:8px"><div data-tfold="rule" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;list-style:none"><span class="note" style="margin:0;flex:1">${esc(LGN[sqrLg(S.club)]||'리그')} 규정</span>${k?`<b class="num" style="color:${k.n>k.m?'var(--bad)':'var(--text)'}">선발 외국인 ${k.n}/${k.m}</b>${k.n>k.m?'<button class="chip" data-sqrfix="1">자동 맞춤</button>':''}`:''}${R&&R.h?`<span class="note" style="margin:0">보유 ${forCnt(S.club)}/${R.h}</span>`:''}<span class="note" style="margin:0;white-space:nowrap">${TFOLD.rule?'접기 ▲':'펼치기 ▼'}</span></div>${TFOLD.rule?`<span class="note" style="margin:6px 0 0;display:block">${sqrRuleTxt(S.club)}</span>`:''}${(()=>{if(!R||!R.m||!k)return '';const xi=new Set(S.xi);const d=squadOf(S.club).filter(p=>!xi.has(p.id)&&!isFor(p,S.club)&&canUse(p)).length;return d<3?`<span class="note" style="margin:0;width:100%;color:var(--bad)">교체로 쓸 수 있는 자국 선수가 ${d}명뿐입니다. 외국인이 한도만큼 뛰면 교체할 선수가 부족할 수 있으니 자국 선수 영입을 권합니다.</span>`:''})()}</div>`;/* v300 벤치 자국 선수 부족 경고(광주 1군 17명 중 외국인 9명 → 부상 교체 목록이 비어 멈춤) */
   return box+h}catch(e){return h}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sqrfix],[data-sqron]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.sqrfix){sqrAutoFix(false);save();render();return}if(!sqrCanToggle()){toast('규정 켜기·끄기는 시즌 첫 리그 경기 전에만 바꿀 수 있습니다');return}S.sqr=S.sqr===false?true:false;save();render();toast(S.sqr!==false?'현실 선수단 규정을 켰습니다(AI 구단 포함)':'현실 선수단 규정을 껐습니다(AI 구단 포함)')},true);
@@ -8616,7 +8619,7 @@ function intlDay(){if(!S)return;S.intl=S.intl||{};const y=S.season;const evs=int
     if(!r)return id;used.add(r.id);sw.push(`${p.name} 대신 ${r.name}`);return r.id});if(sw.length){SQC=null;inbox('news','','대표팀 차출로 선발 조정',sw.join(', '))}}}catch(e){console.error(e)}return _sm.apply(this,arguments)}}
 // 전술 탭: 차출 중 선수 표시
 {const _tv=tacView;tacView=function(){const h=_tv.apply(this,arguments);try{if(!S||unemp())return h;const a=squadOf(S.club).filter(p=>p.ntAway);if(!a.length)return h;const nt=S.ps[a[0].id].nt;
-  return `<div class="card pad" style="margin-bottom:8px"><span class="note" style="margin:0">대표팀 차출(${esc(nt.k)}): ${a.map(p=>esc(shortName(p.name))).join(', ')} · 경기 전에 자동으로 다른 선수로 바뀝니다</span></div>`+h}catch(e){return h}}}
+  return `<div class="card pad tfold${TFOLD.nt?' open':''}" style="margin-bottom:8px"><div data-tfold="nt" style="display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none"><span class="note" style="margin:0;flex:1">대표팀 차출(${esc(nt.k)}) ${a.length}명</span><span class="note" style="margin:0;white-space:nowrap">${TFOLD.nt?'접기 ▲':'펼치기 ▼'}</span></div>${TFOLD.nt?`<span class="note" style="margin:6px 0 0;display:block">${a.map(p=>esc(shortName(p.name))).join(', ')} · 경기 전에 자동으로 다른 선수로 바뀝니다</span>`:''}</div>`+h}catch(e){return h}}}
 // ================= v295 같은 팀 같은 짧은 이름 구분(사용자 지적 2026-11-05: 광주 Jack Iredale·John Iredale이 둘 다 'Iredale') =================
 // 짧은 이름(성, 한국 선수는 이름)이 같은 팀 안에서 겹치면 그 선수들은 '이름 성' 전체로 표시. 이적으로 팀이 바뀌므로 선수단 캐시를 다시 만들 때마다 다시 계산
 const DUPN={};let DUPN_D=null;/* DUPN[이름] = 덮어쓰기 전 원래 값(없으면 null) */
@@ -8921,10 +8924,17 @@ function benchMine(){try{const xi=(S.xi||[]).map(id=>id!=null?pl(id):null).filte
     const xi=new Set(S.xi||[]);const cand=squadOf(c).filter(p=>!xi.has(p.id)&&canUse(p)&&!((S.ps[p.id]||{}).injD>0)&&!(p.ban>0)).sort((a,b)=>(bs.has(b.id)-bs.has(a.id))||b.ovr-a.ovr);
     const kr=lgRaw(c)==='KR';const ku=kr?[...(S.xi||[])].map(id=>id!=null?pl(id):null).filter(p=>p&&kU22(p)).length+B.filter(kU22).length:0;
     const info=[`벤치 ${B.length}/${N}명`];if(kr)info.push(`U22 ${ku}/2${ku<2?` → 명단 ${18+ku}명`:''}`);const x=lgExtraChips(c);if(x)info.push(x);
-    const card=`<section class="card pad" style="margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>경기 명단 벤치 · ${info.join(' · ')}</b><span><button class="chip" data-bauto="1" aria-pressed="${!(Array.isArray(S.bench)&&S.bench.length)}">자동</button></span></div>
-      <p class="note" style="margin:6px 0">경기 중 교체는 여기 벤치에 넣은 선수만 할 수 있습니다(${esc(LGN[lgRaw(c)]||'리그')} 규정 ${N}명, 유럽대항전 ${BENCH_EU}명). 눌러서 넣고 빼세요. 자동이면 능력 순(골키퍼 1명 포함).</p>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${cand.map(p=>`<button class="chip" data-bsel="${p.id}" aria-pressed="${bs.has(p.id)}">${esc(p.g)} ${esc(shortName(p.name))} ${p.ovr}${kr&&kU22(p)?' U22':''}</button>`).join('')}</div></section>`;
-    const i=h.indexOf('<h2>교체 명단');return i>=0?h.slice(0,i)+card+h.slice(i):h+card}catch(e){console.error(e);return h}}}
+    /* v322 벤치 카드와 교체 명단을 하나로(사용자 선택 2026-12-15 '하나로 완전히 합치기'): 교체 명단 줄에서 벤치 선수 먼저·밝게, 벤치 밖은 흐리게.
+       선수를 누르면 'ⓘ 정보' 옆에 '벤치 넣기/빼기', 길게 눌러 경기장으로 끌기는 그대로 */
+    const auto=!(Array.isArray(S.bench)&&S.bench.length),cs=new Set(cand.map(p=>p.id));
+    const card=`<h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">교체 명단 · ${info.join(' · ')}<button class="chip" data-bauto="1" aria-pressed="${auto}" style="margin-left:auto">자동</button></h2>
+      <p class="note" style="margin:0 0 6px">경기 중 교체는 벤치 선수만 할 수 있습니다(${esc(LGN[lgRaw(c)]||'리그')} 규정 ${N}명, 유럽대항전 ${BENCH_EU}명). 선수를 누르면 정보·벤치 넣기/빼기, 길게 눌러 경기장으로 끌기. 자동이면 능력 순(골키퍼 1명 포함).</p>`;
+    let h2=h;const bi=h2.indexOf('<div class="bench">');if(bi>=0){const re=/<div class="bch" data-bench="(\d+)">[\s\S]*?<\/div>/g;const seg=h2.slice(bi);const items=[];let m;while((m=re.exec(seg))&&items.length<80){items.push([+m[1],m[0],m.index]);if(!seg.slice(m.index+m[0].length).startsWith('<div class="bch"'))break}
+      if(items.length){const a0=bi+items[0][2],a1=bi+items[items.length-1][2]+items[items.length-1][1].length;const ord=items.slice().sort((x,y)=>bs.has(y[0])-bs.has(x[0]));
+        h2=h2.slice(0,a0)+ord.map(([id,t])=>{const on=bs.has(id),p=pl(id);let u=on?t.replace('class="bch"','class="bch" style="border-color:var(--amber)"'):t.replace('class="bch"','class="bch bout" style="opacity:.5"').replace('</small>','</small><span class="note" style="margin:0;font-size:11px">벤치 밖</span>');
+          if(kr&&p&&kU22(p))u=u.replace('</small>','</small><span class="note" style="margin:0;font-size:11px">U22</span>');
+          if(TAC.bsel===id&&(on||cs.has(id)))u=u.replace(/<\/div>$/,`<button class="ib" data-bsel="${id}">${on?'벤치 빼기':'벤치 넣기'}</button></div>`);return u}).join('')+h2.slice(a1)}}
+    const H0='<h2>교체 명단 · 눌러서 정보, 길게 눌러 경기장으로 끌기</h2>';return h2.includes(H0)?h2.replace(H0,card):h2+card}catch(e){console.error(e);return h}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel],[data-bauto]');if(!b||!S)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.bauto){S.bench=null;save();render();toast('벤치를 자동으로 고릅니다');return}
   const id=+b.dataset.bsel,N=benchN(S.club);let cur=Array.isArray(S.bench)&&S.bench.length?S.bench.slice():benchMine().map(p=>p.id);
