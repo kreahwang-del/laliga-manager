@@ -160,3 +160,7 @@ function mig312(){if(!S||S.mig312)return;S.mig312=1;try{/* 리가MX: 이미 시�
   if(S.club>=0&&!unemp())inbox('board','','리그 별도 규정 추가',`경기 명단 벤치 인원(리그 규정, 교체는 벤치 선수만)·어린 선수 규정·임대 한도·자국 선수 최소 인원·MLS 연봉 상한이 들어갔습니다: ${sqrRuleTxt(S.club)}.\n전술 탭에서 벤치를 고를 수 있습니다(안 고르면 자동). 리가MX 출전 시간 규정은 다음 대회부터 적용합니다.`)}catch(e){console.error(e)}}
 {const _dl=devLoad;devLoad=function(){const r=_dl.apply(this,arguments);try{mig312()}catch(e){console.error(e)}return r}}
 {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{if(S){S.mig312=1;S.mxFrom=0;mlsInit();if(sqrOn())CLUBS.forEach(C=>{if(C&&C.i>=0&&C.i!==S.club&&deDom(C.i)&&S.aiBudget&&S.aiBudget[C.i]!==undefined&&natCnt(C.i)<12)deFill(C.i)})}}catch(e){console.error(e)}return r}}
+/* v323 교체 명단 줄: 선수를 누르거나 벤치 넣기/빼기 후 다시 그려도 가로 스크롤이 맨 앞으로 돌아가지 않게(사용자 요청 2026-12-15). 벤치 넣기/빼기로 순서가 바뀌면 그 선수가 보이게 맞춤 */
+let BENCH_FOCUS=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel]');if(b)BENCH_FOCUS=+b.dataset.bsel},true);
+{const _r=render;render=function(){const el=document.querySelector('.bench');const x=el?el.scrollLeft:null;const r=_r.apply(this,arguments);try{const n=document.querySelector('.bench');if(n&&x!=null){n.scrollLeft=x;if(BENCH_FOCUS!=null){const it=n.querySelector(`.bch[data-bench="${BENCH_FOCUS}"]`);if(it){const a=n.getBoundingClientRect(),q=it.getBoundingClientRect();if(q.left<a.left||q.right>a.right)n.scrollLeft+=q.left-a.left-(a.width-q.width)/2}}}}catch(e){}BENCH_FOCUS=null;return r}}
