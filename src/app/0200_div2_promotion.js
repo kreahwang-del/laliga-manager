@@ -72,7 +72,7 @@ const FIT_K=.1;function effO(p){return (p.ovr||70)-(100-Math.min(100,p.fit??100)
 function gN(u1,u2){return Math.sqrt(-2*Math.log(Math.max(1e-9,u1)))*Math.cos(2*Math.PI*u2)}
 function fastAfter(f,H,A,x,y,ev,counts){const k=(f.cup?'c'+f.cup+f.rd:'')+f.d+':'+f.h+':'+f.a;const GN=counts&&typeof gsGen==='function'?gsGen(H,A,x,y,ev,k):null;/* v318 세부 기록 생성 */
   [[H,0,x,y],[A,1,y,x]].forEach(([T,s,gf,ga])=>{const tav=T.xi.reduce((a,p)=>a+(p.ovr||70),0)/Math.max(1,T.xi.length);
-    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};const ip=(.026+(p.inj||8)/20*.065)*(typeof ageInjM==='function'?ageInjM(p):1);
+    (T._on||T.xi.map(p=>({p,a:0,b:90}))).forEach(o=>{const p=o.p,mn=o.b-o.a;const q=S.ps[p.id]=S.ps[p.id]||{};const ip=(.026+(p.inj||8)/20*.065)*(typeof ageInjM==='function'?ageInjM(p):1)*mn/90;
       if(!(q.injD>0)&&hsh('inj'+p.id+k)<ip){let ri=0;q.injD=typeof injDays==='function'?ageInjD(p,injDays('a',()=>hsh('id'+p.id+k+(ri++)))):(5+Math.floor(hsh('id'+p.id+k)*11));if(q.injD>=30)q.injLong=S.season;
         if(T.club===S.club&&!(typeof unemp==='function'&&unemp())){const m=typeof injMsg==='function'?injMsg(p,q.injD,''):`약 ${Math.max(1,Math.round(q.injD/7))}주 결장 예상입니다.`;if(m)inbox('부상','',`${p.name} 부상`,m)}}
       if(!counts)return;
@@ -81,15 +81,23 @@ function fastAfter(f,H,A,x,y,ev,counts){const k=(f.cup?'c'+f.cup+f.rd:'')+f.d+':
       const gn=GN&&GN[p.id];let r;if(gn&&gn.r!=null){r=gn.r;gsApply(gn,q);if(p.g!=='GK'&&typeof dsAdd==='function')dsAdd(p.id,dsPts(gn.dw,gn.ca))}else r=FAST_R0+res+gd+g*(p.g==='ST'?.8:.9)+as*.5+cs+conc+((p.ovr||70)-tav)*.02+gN(hsh('r1'+p.id+k),hsh('r2'+p.id+k))*.35;r=Math.round(Math.max(5,Math.min(9.8,r))*10)/10;
       q.rs=(q.rs||0)+r;if(T.club===S.club)q.recentR=((q.recentR||[]).concat(r)).slice(-5);
       if(hsh('yc'+p.id+k)<(p.g==='CB'||p.g==='DM'?.2:p.g==='GK'?.03:.12)){q.ss=q.ss||{};q.ss.yc=(q.ss.yc||0)+1}})})}
+function fPick(w,u){const t=w.reduce((a,b)=>a+b,0);let v=u*t;for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return w.length-1}
+/* v319 빠른 계산 교체(사용자 지적: 교체가 없으면 후보 유망주가 출전·기록·드리블 성장 점수를 못 쌓음). 엔진 워커 240팀경기 실측: 팀당 4.5명(5명 65%·4명 24%·3명 10%), 교체 시각 중앙 70분(10~90% 58~82분),
+   벤치 순서가 앞일수록 자주 투입(1번 189 → 8번 76), 같은 포지션 교대 50%. 나가는 선수는 공격진·체력 떨어진 선수 우선. 반환: [{p, a(들어온 분), b(나간 분), st(선발)}] */
+function fastSubs(T,s,k){const on=T.xi.map(p=>({p,a:0,b:90,st:1}));const B=(T.bench||[]).filter(p=>p&&p.g!=='GK'&&!((S.ps[p.id]||{}).injD>0));if(!B.length)return on;const u=t=>hsh('sb'+t+s+k);
+  const r0=u('n');let n=Math.min(r0<.65?5:r0<.89?4:r0<.99?3:2,B.length);const used=new Set();
+  for(let i=0;i<n;i++){const m=Math.round(57+26*u('m'+i));const cand=on.filter(o=>o.st&&o.b===90&&o.p.g!=='GK');if(!cand.length)break;
+    const out=cand[fPick(cand.map(o=>(o.p.g==='W'||o.p.g==='ST'||o.p.g==='AM'?1.5:1)*(1+(100-((S.ps[o.p.id]||{}).fit??100))/40)),u('o'+i))];
+    const bw=B.map((p,j)=>used.has(p.id)?0:Math.max(.2,1-j*.07)*(p.g===out.p.g?4:1));if(!bw.some(v=>v>0))break;const inP=B[fPick(bw,u('i'+i))];used.add(inP.id);out.b=m;on.push({p:inP,a:m,b:90,st:0})}
+  return on}
 const FAST_R0=6.40;
 function fastMatch(f){const H=teamFor(f.h),A=teamFor(f.a);if(!H||!A){f.res={sc:[0,0],ev:[]};return}const lgM=f.cup==null&&!f.eu&&!f.po&&!f.ko&&!f.md; // v96: 컵·유럽·PO 빠른 경기는 리그 기록(출전·골·도움·평점)에 넣지 않음
   const av=t=>t.xi.reduce((s,p)=>s+effO(p),0)/Math.max(1,t.xi.length);const d=av(H)-av(A),a=f.dv===2||divOf(f.h)===2?FASTM.a2:FASTM.a;
   const lh=Math.exp(a+FASTM.b*d+FASTM.h),la=Math.exp(a-FASTM.b*d-FASTM.h),k=f.d+':'+f.h+':'+f.a;const x=poisR(lh,hsh('h'+k)),y=poisR(la,hsh('a'+k));const ev=[];
-  [[H,x,0],[A,y,1]].forEach(([T,n,s])=>{const W=T.xi.map(p=>(p.g==='ST'?3:p.g==='W'||p.g==='AM'?2:p.g==='CM'?1:p.g==='GK'?0:.35)*((p.shoot||10)+(p.offball||10)));const Wa=T.xi.map(p=>p.g==='GK'?0:(p.pass||10)+(p.cross||10)*.5);
-    const pick=(w,u)=>{const t=w.reduce((a,b)=>a+b,0);let v=u*t;for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return w.length-1};
-    for(let g=0;g<n;g++){const i=pick(W,hsh('g'+g+s+k));const sc=T.xi[i];let as=null;if(hsh('ha'+g+s+k)<.72){const w2=Wa.slice();w2[i]=0;as=T.xi[pick(w2,hsh('as'+g+s+k))]}
-      ev.push({m:1+Math.floor(hsh('m'+g+s+k)*90),s,t:'goal',p:sc.name,a:as?as.name:null,pid:sc.id,aid:as?as.id:null})}
-    T.xi.forEach(p=>{const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+90}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)));if(typeof dsAdd==='function'&&!(lgM&&typeof gsGen==='function'))dsAdd(p.id,dsExp(p)*(.7+.6*hsh('ds'+p.id+k)))})});
+  [[H,x,0],[A,y,1]].forEach(([T,n,s])=>{const on=T._on=fastSubs(T,s,k);const wS=p=>(p.g==='ST'?3:p.g==='W'||p.g==='AM'?2:p.g==='CM'?1:p.g==='GK'?0:.35)*((p.shoot||10)+(p.offball||10)),wA=p=>p.g==='GK'?0:(p.pass||10)+(p.cross||10)*.5;
+    for(let g=0;g<n;g++){const mm=1+Math.floor(hsh('m'+g+s+k)*90);const P=on.filter(o=>o.a<mm&&mm<=o.b).map(o=>o.p);const i=fPick(P.map(wS),hsh('g'+g+s+k));const sc=P[i];let as=null;if(hsh('ha'+g+s+k)<.72){const w2=P.map(wA);w2[i]=0;as=P[fPick(w2,hsh('as'+g+s+k))]}
+      ev.push({m:mm,s,t:'goal',p:sc.name,a:as?as.name:null,pid:sc.id,aid:as?as.id:null})}
+    on.forEach(o=>{const p=o.p,mn=o.b-o.a;const q=S.ps[p.id]=S.ps[p.id]||{};if(lgM){q.apps=(q.apps||0)+1;if(o.st)q.starts=(q.starts||0)+1;q.mins=(q.mins||0)+mn}q.played=S.date;q.fit=Math.max(30,Math.round((q.fit??100)-(p.g==='GK'?2:9)*mn/90));if(typeof dsAdd==='function'&&!(lgM&&typeof gsGen==='function'))dsAdd(p.id,dsExp(p)*mn/90*(.7+.6*hsh('ds'+p.id+k)))})});
   if(lgM)ev.forEach(e=>{const q=S.ps[e.pid];if(q)q.gl=(q.gl||0)+1;if(e.aid){const qa=S.ps[e.aid];if(qa)qa.as=(qa.as||0)+1}});
   try{fastAfter(f,H,A,x,y,ev,lgM)}catch(e){console.error(e)}
   ev.sort((p,q)=>p.m-q.m);f.res={sc:[x,y],ev:[],fast:1}} /* 저장 용량: 빠른 결과 경기는 득점 기록을 선수 누적(S.ps)에만 남김 */
