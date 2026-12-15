@@ -4071,7 +4071,7 @@ function finSheet(){const c=CLUBS[S.club],wb=wageBill(S.club),cap=c.wageCap*1e6;
   <div class="lbl">거래 내역</div>${S.fin.log.slice(0,30).map(x=>`<div class="li" style="padding:6px 0"><span class="nm"><b>${esc(x.t)}</b><span>${fmtD(x.d)}</span></span><span class="num" style="color:${x.v<0?'var(--bad)':'var(--good)'}">${money(x.v)}</span></div>`).join('')||'<p class="note">아직 거래가 없습니다.</p>'}</div>`)}
 // 사전 계약 합류(7월 1일)
 const _roll=rollover;rollover=function(){_roll();(S.pre||[]).forEach(x=>{setP(x.id,{club:S.club,wage:x.wage,cEnd:x.cEnd,promise:x.role,joined:S.date});inbox('contract','',`${pl(x.id).name} 합류`,'사전 계약한 선수가 팀에 합류했습니다.')});S.pre=[]};
-const APPV=322;
+const APPV=323;
 
 // ================= 4-3단계: 감독 커리어 =================
 // 평판·이사회 신뢰(주간 평가, 경고·최후통첩·경질)·계약·제안·지원·사임, AI 감독(실명·은퇴·신인 등장)
@@ -9049,6 +9049,10 @@ function mig312(){if(!S||S.mig312)return;S.mig312=1;try{/* 리가MX: 이미 시�
   if(S.club>=0&&!unemp())inbox('board','','리그 별도 규정 추가',`경기 명단 벤치 인원(리그 규정, 교체는 벤치 선수만)·어린 선수 규정·임대 한도·자국 선수 최소 인원·MLS 연봉 상한이 들어갔습니다: ${sqrRuleTxt(S.club)}.\n전술 탭에서 벤치를 고를 수 있습니다(안 고르면 자동). 리가MX 출전 시간 규정은 다음 대회부터 적용합니다.`)}catch(e){console.error(e)}}
 {const _dl=devLoad;devLoad=function(){const r=_dl.apply(this,arguments);try{mig312()}catch(e){console.error(e)}return r}}
 {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{if(S){S.mig312=1;S.mxFrom=0;mlsInit();if(sqrOn())CLUBS.forEach(C=>{if(C&&C.i>=0&&C.i!==S.club&&deDom(C.i)&&S.aiBudget&&S.aiBudget[C.i]!==undefined&&natCnt(C.i)<12)deFill(C.i)})}}catch(e){console.error(e)}return r}}
+/* v323 교체 명단 줄: 선수를 누르거나 벤치 넣기/빼기 후 다시 그려도 가로 스크롤이 맨 앞으로 돌아가지 않게(사용자 요청 2026-12-15). 벤치 넣기/빼기로 순서가 바뀌면 그 선수가 보이게 맞춤 */
+let BENCH_FOCUS=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel]');if(b)BENCH_FOCUS=+b.dataset.bsel},true);
+{const _r=render;render=function(){const el=document.querySelector('.bench');const x=el?el.scrollLeft:null;const r=_r.apply(this,arguments);try{const n=document.querySelector('.bench');if(n&&x!=null){n.scrollLeft=x;if(BENCH_FOCUS!=null){const it=n.querySelector(`.bch[data-bench="${BENCH_FOCUS}"]`);if(it){const a=n.getBoundingClientRect(),q=it.getBoundingClientRect();if(q.left<a.left||q.right>a.right)n.scrollLeft+=q.left-a.left-(a.width-q.width)/2}}}}catch(e){}BENCH_FOCUS=null;return r}}
 /* v313 성능: 이적시장 기간 '계속' 대기(사용자 세이브 2030-08 측정) — 결과는 바꾸지 않음
    ① scrAm(구단별 이적료 상각액)이 호출마다 S.am 전체(시즌이 갈수록 누적, 2030년 2,407건)를 훑던 것 → 구단별 합산을 한 번 만들어 재사용.
       같은 순서로 더하므로 값이 바이트 단위로 같음. S.am이 바뀌는 곳(completeTransfer)·시즌·세이브가 바뀌면 다시 만듦.
