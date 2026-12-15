@@ -64,7 +64,7 @@ document.addEventListener('click',e=>{
   switch(d.act){
     case 'resume':S=loadSave();devLoad();careerLoad();SQC=null;render();try{setTimeout(()=>{if(typeof eaCatchUp==='function')eaCatchUp();if(typeof eaPrefetch==='function')eaPrefetch()},1500)}catch(e){}break;
     case 'advance':advance();break;
-    case 'auto':S.xi=typeof sqrAutoPick==='function'?sqrAutoPick():E3.autoPick(squadOf(S.club).filter(canUse),S.tac.form.base);S.tac.roles=E3.defaultRoles(S.xi.map(pl),S.tac.form.base);save();render();toast('체력·컨디션·포지션을 반영해 선발을 짰습니다');break;
+    case 'auto':S.xi=typeof sqrAutoPick==='function'?sqrAutoPick():E3.autoPick(squadOf(S.club).filter(canUse),S.tac.form.base);S.tac.roles=E3.defaultRoles(S.xi.map(pl),S.tac.form.base);save();render();(()=>{const n=typeof exWhy==='function'?squadOf(S.club).filter(p=>exWhy(pl(p.id))).length:0;toast(n?`선발을 짰습니다 · 능력치가 더 높은 ${n}명은 컨디션·체력 때문에 뺐습니다`:'체력·컨디션·포지션을 반영해 선발을 짰습니다')})();break;
     case 'msubs':UI.subOut=null;M.paused=true;clearTimeout(M.timer);subsSheet();break;
     case 'mshout':M.paused=true;clearTimeout(M.timer);shoutSheet();break;
     case 'mtac':M.paused=true;clearTimeout(M.timer);mtacSheet();break;

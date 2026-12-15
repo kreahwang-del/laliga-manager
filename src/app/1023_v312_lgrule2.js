@@ -44,6 +44,7 @@ function benchMine(){try{const xi=(S.xi||[]).map(id=>id!=null?pl(id):null).filte
       if(items.length){const a0=bi+items[0][2],a1=bi+items[items.length-1][2]+items[items.length-1][1].length;const ord=items.slice().sort((x,y)=>bs.has(y[0])-bs.has(x[0]));
         h2=h2.slice(0,a0)+ord.map(([id,t])=>{const on=bs.has(id),p=pl(id);let u=on?t.replace('class="bch"','class="bch" style="border-color:var(--amber)"'):t.replace('class="bch"','class="bch bout" style="opacity:.5"').replace('</small>','</small><span class="note" style="margin:0;font-size:11px">벤치 밖</span>');
           if(kr&&p&&kU22(p))u=u.replace('</small>','</small><span class="note" style="margin:0;font-size:11px">U22</span>');
+          {const why=p&&exWhy(p);if(why)u=u.replace('</small>',`</small><span class="note" style="margin:0;font-size:11px;color:var(--amber)">${why}</span>`)}
           if(TAC.bsel===id&&(on||cs.has(id)))u=u.replace(/<\/div>$/,`<button class="ib" data-bsel="${id}">${on?'벤치 빼기':'벤치 넣기'}</button></div>`);return u}).join('')+h2.slice(a1)}}
     const H0='<h2>교체 명단 · 눌러서 정보, 길게 눌러 경기장으로 끌기</h2>';return h2.includes(H0)?h2.replace(H0,card):h2+card}catch(e){console.error(e);return h}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel],[data-bauto]');if(!b||!S)return;e.preventDefault();e.stopPropagation();
@@ -160,6 +161,9 @@ function mig312(){if(!S||S.mig312)return;S.mig312=1;try{/* 리가MX: 이미 시�
   if(S.club>=0&&!unemp())inbox('board','','리그 별도 규정 추가',`경기 명단 벤치 인원(리그 규정, 교체는 벤치 선수만)·어린 선수 규정·임대 한도·자국 선수 최소 인원·MLS 연봉 상한이 들어갔습니다: ${sqrRuleTxt(S.club)}.\n전술 탭에서 벤치를 고를 수 있습니다(안 고르면 자동). 리가MX 출전 시간 규정은 다음 대회부터 적용합니다.`)}catch(e){console.error(e)}}
 {const _dl=devLoad;devLoad=function(){const r=_dl.apply(this,arguments);try{mig312()}catch(e){console.error(e)}return r}}
 {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{if(S){S.mig312=1;S.mxFrom=0;mlsInit();if(sqrOn())CLUBS.forEach(C=>{if(C&&C.i>=0&&C.i!==S.club&&deDom(C.i)&&S.aiBudget&&S.aiBudget[C.i]!==undefined&&natCnt(C.i)<12)deFill(C.i)})}}catch(e){console.error(e)}return r}}
+/* v324 자동 선발에서 빠진 '더 강한' 선수의 이유 표시(사용자 선택 2026-12-16 '그대로 두고 이유를 표시'): 같은 포지션(적합도 .95↑) 선발보다 능력치가 3 이상 높은데 벤치에 있으면, 엔진 값(컨디션×체력)이 더 낮은 이유를 짧게 */
+function exWhy(p){try{if(!p||p.injD>0||p.ban>0||p.ntAway||(S.xi||[]).includes(p.id))return '';const keys=E3.FORMS[S.tac.form.base];let best=null;(S.xi||[]).forEach((id,i)=>{const q=id!=null?pl(id):null;const k=keys[i];if(!q||E3.fitOf(p,k)<.95||p.ovr<q.ovr+3)return;if(!best||q.ovr<best.ovr)best=q});if(!best)return '';
+  const cp=p.cond??2,cq=best.cond??2,fp=p.fit??100,fq=best.fit??100;const r=[];if(cp>cq)r.push('컨디션 '+cnd(p).a);if(fp<fq-5)r.push('체력 '+Math.round(fp)+'%');if(!r.length)return '';return r.join('·')+'로 제외'}catch(e){return ''}}
 /* v323 교체 명단 줄: 선수를 누르거나 벤치 넣기/빼기 후 다시 그려도 가로 스크롤이 맨 앞으로 돌아가지 않게(사용자 요청 2026-12-15). 벤치 넣기/빼기로 순서가 바뀌면 그 선수가 보이게 맞춤 */
 let BENCH_FOCUS=null;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bsel]');if(b)BENCH_FOCUS=+b.dataset.bsel},true);
