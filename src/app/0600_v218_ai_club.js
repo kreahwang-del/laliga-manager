@@ -87,9 +87,9 @@ function injTag(p){return `<span class="inj">부상 ${injLeft(p.injD)}</span>`}
 // 균형 = 기존(능력 × (.55+.45×적합도)). 포지션 우선 = 주 포지션(적합도 .95↑)만 온전히, 보조 포지션은 크게 깎음(능력치 6~8 높아도 주 포지션 선수 우선).
 // 능력치 우선 = 적합도 영향 작게(.85+.15×적합도) → 보조 포지션이라도 능력 높은 선수 선발(전혀 다른 포지션은 여전히 불리)
 const PICKF={pos:f=>f>=.95?1:f>=.8?.78:.4+.35*f,ovr:f=>.85+.15*f};
-{const _ap3=E3.autoPick;E3.autoPick=function(players,form){const mine=typeof S!=='undefined'&&S&&S.pickMode&&PICKF[S.pickMode]&&players&&players.some(p=>p&&clubOf(p.id)===S.club);if(!mine||!E3.PICKM)return _ap3.apply(this,arguments);E3.PICKM.f=PICKF[S.pickMode];/* v324 능력치 우선은 컨디션 화살표를 보지 않음(사용자 제보 2026-12-16: 강한 선수가 컨디션 때문에 빠짐). 체력은 그대로 반영 */const a2=S.pickMode==='ovr'?[players.map(p=>p?Object.assign({},p,{cond:2}):p),form]:arguments;try{return _ap3.apply(this,a2)}finally{E3.PICKM.f=null}}}
+{const _ap3=E3.autoPick;E3.autoPick=function(players,form){const mine=typeof S!=='undefined'&&S&&S.pickMode&&PICKF[S.pickMode]&&players&&players.some(p=>p&&clubOf(p.id)===S.club);if(!mine||!E3.PICKM)return _ap3.apply(this,arguments);E3.PICKM.f=PICKF[S.pickMode];try{return _ap3.apply(this,arguments)}finally{E3.PICKM.f=null}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pickm]');if(!b)return;e.preventDefault();e.stopPropagation();const o=[null,'pos','ovr'];S.pickMode=o[(o.indexOf(S.pickMode||null)+1)%3];save();
-  const nm=({pos:'포지션 우선 — 주 포지션 선수를 먼저 뽑습니다',ovr:'능력치 우선 — 컨디션과 관계없이 능력 높은 선수를 뽑습니다(보조 포지션 포함)'})[S.pickMode]||'균형 — 능력치와 포지션 적합도를 함께 봅니다';
+  const nm=({pos:'포지션 우선 — 주 포지션 선수를 먼저 뽑습니다',ovr:'능력치 우선 — 보조 포지션이라도 능력 높은 선수를 뽑습니다'})[S.pickMode]||'균형 — 능력치와 포지션 적합도를 함께 봅니다';
   b.textContent='기준: '+(({pos:'포지션',ovr:'능력치'})[S.pickMode]||'균형');toast('자동 선발 기준: '+nm+' (자동 선발을 누르면 적용)')},true);
 // ---- v234: 순위 알림 정리 + 유럽대항전권 알림 ----
 // 문제: 경기 직전 순위(M.pos0)는 같은 날 먼저 끝난 다른 경기가 반영된 순위라, 1위를 지키고 있어도 경쟁 팀이 먼저 이겨 잠깐 2위가 되면 우리 경기 뒤 '1위 등극'이 또 나옴
